@@ -4,7 +4,7 @@ import {Link,useParams} from 'react-router-dom';
 import {products} from '../data/products';
 import {formatPrice,safeMarketplaceUrl} from '../utils/format';
 import {useShop} from '../context/ShopContext';
-const fallbackImages={Tops:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85',Bottoms:'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85',Bags:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1000&q=85'};
+const fallbackImages={Tops:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85',Bottoms:'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85',Bags:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1000&q=85',Backpacks:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=85',Footwear:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=85'};
 export default function ProductDetails(){
  const {id}=useParams(),product=products.find(item=>item.id===id),{wishlist,toggleWishlist}=useShop(),[imageFailed,setImageFailed]=useState(false),[fallbackFailed,setFallbackFailed]=useState(false);
  if(!product)return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Product nahi mila.</h1><Link to="/shop" className="mt-4 inline-block text-[#315b4c] underline">Shop par wapas jao</Link></section>;
