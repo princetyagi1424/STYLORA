@@ -7,7 +7,8 @@ export default function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { user, signIn, signUp } = useAuth();
-  const next = params.get('next') || '/orders';
+  const requestedNext = params.get('next') || '/orders';
+  const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/orders';
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
