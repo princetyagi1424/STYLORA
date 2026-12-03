@@ -1,49 +1,52 @@
-# STYLORA — Your Style. Your Aura.
+# STYLORA
 
-A responsive shopping-discovery and budget outfit-planning web app built with React, Vite and Tailwind CSS v4.
+STYLORA is a simple shopping-discovery website that brings selected marketplace product listings into one searchable catalogue.
 
-## Features
-- Responsive desktop and mobile navigation with quick search.
-- Curated product listings from Amazon India, Flipkart, Meesho, Myntra and AJIO.
-- Marketplace, audience, style, category and price filters.
-- Sorting by price and listing rating.
-- Product detail pages with validated direct marketplace links.
-- Browser-persisted wishlist.
-- Five-step Smart Stylist with budget-based two-piece outfit recommendations.
-- Curated outfit combinations, under-₹500 picks, footwear and college backpacks.
-- About, privacy, terms and affiliate disclosure pages.
+## Current catalogue
+
+- 121 curated product records in the catalogue.
+- 107 product records have a direct product photo URL and are eligible to appear in the shopping catalogue.
+- 102 recently added Amazon India listings include the real photo URL displayed on the corresponding product listing, a product title, a listing price snapshot and a canonical product link.
+- Existing photo-backed entries also link to their source marketplace pages.
+- Listings without a verified source photo are not shown in the main catalogue. STYLORA does not substitute AI-generated or unrelated stock photos.
+
+## Shopping features
+
+- Responsive home page, category browsing and mobile navigation.
+- Search by product name, brand, category, audience or marketplace.
+- Filters for category, audience, marketplace, budget and minimum rating.
+- Sort by price or rating, and load products in smaller batches.
+- Product detail pages with original-source photos, ratings when available, price notes and direct store links.
+- Persistent local cart, wishlist and side-by-side comparison for up to four items.
+- Budget deals and the three-step Smart Stylist.
+
+## Marketplace boundaries
+
+STYLORA is a product-discovery and comparison layer. Its cart is a saved shopping list, not a shared checkout across marketplaces. Payment, order confirmation, delivery, order tracking, returns, refunds, customer reviews and seller operations remain on the original marketplace.
+
+Prices, ratings, availability and seller details are listing snapshots and can change. The catalogue is not connected to live marketplace APIs. Sustainable automatic updates, checkout or order services require approved marketplace APIs/feeds and any required commercial permissions.
+
+## Product image policy
+
+Product-card images come from the product listing's own image URL. If an image fails to load, the interface shows an unavailable-photo placeholder; it never replaces it with an AI image or unrelated generic photo. The marketplaces and sellers retain ownership of their product imagery; use approved feeds or permissions for commercial scaling.
+
+## Tech stack
+
+- React 19
+- Vite 6
+- React Router
+- Tailwind CSS v4
+- Lucide icons
 
 ## Run locally
+
 ```bash
 npm install
 npm run dev
 ```
 
 ## Production build
+
 ```bash
 npm run build
-npm run preview
 ```
-Vite generates the production output in `dist/`.
-
-## Vercel
-Framework: Vite. Build command: `npm run build`. Output directory: `dist`. Root directory: repository root. No environment variables are required for this frontend release.
-
-## Marketplace prices and listings
-Product names, direct merchant URLs, prices, ratings and review counts are curated from marketplace product pages or search-index snapshots. They are not continuously refreshed by an API. Some Meesho and Myntra indexed listings may be several weeks old. Prices may change by size, colour, location, seller, coupon, delivery and stock. Always recheck the merchant page before ordering. Outfit totals are arithmetic sums of displayed listing prices and exclude delivery, taxes and coupons.
-
-Product images are used only when a listing image URL was available. Cards show a branded fallback when an image is absent or fails to load. The product purchase links are direct marketplace links, not affiliate links. This release does not claim or track affiliate commissions.
-
-## Current scope
-This is a frontend MVP. It does not include customer accounts, cloud wishlist sync, checkout, payment processing, live inventory, price alerts, community uploads, admin catalogue management or an external AI model. Outfit recommendations are deterministic and run in the browser. Live marketplace feeds or affiliate attribution require approved APIs/programmes and secure server-side integration. Do not scrape marketplaces in breach of their terms.
-
-## Security notes
-- No private API keys or credentials are included.
-- Environment files, Vercel project metadata, dependencies and build output are excluded from Git.
-- Product links are restricted to HTTPS URLs on the matching marketplace host allowlist.
-- External product links use `nofollow noopener noreferrer`.
-- Wishlist storage contains only product IDs and validates stored values.
-- No untrusted HTML is rendered.
-- Vercel adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
-
-A static frontend cannot guarantee zero bugs. Run the production build and test important user flows on desktop and mobile before public launch.
