@@ -11,6 +11,10 @@ import InfoPages from './pages/InfoPages';
 import StyleWizard from './components/assistant/StyleWizard';
 import Cart from './pages/Cart';
 import Compare from './pages/Compare';
+import AuthPage from './pages/AuthPage';
+import Checkout from './pages/Checkout';
+import MyOrders from './pages/MyOrders';
+import AdminPortal from './pages/AdminPortal';
 import { useShop } from './context/ShopContext';
 
 function ScrollToTop() {
@@ -25,7 +29,9 @@ function Toast() {
 }
 
 function AppShell() {
-  return <><ScrollToTop/><Navbar/><main><Routes>
+  const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith('/prince/admin');
+  return <><ScrollToTop/>{!isAdmin&&<Navbar/>}<main><Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/discover" element={<Navigate to="/shop" replace/>}/>
     <Route path="/shop" element={<Shop/>}/>
@@ -35,13 +41,17 @@ function AppShell() {
     <Route path="/compare" element={<Compare/>}/>
     <Route path="/product/:id" element={<ProductDetails/>}/>
     <Route path="/deals" element={<Deals/>}/>
+    <Route path="/account" element={<AuthPage/>}/>
+    <Route path="/checkout" element={<Checkout/>}/>
+    <Route path="/orders" element={<MyOrders/>}/>
+    <Route path="/prince/admin" element={<AdminPortal/>}/>
     <Route path="/about" element={<InfoPages/>}/>
     <Route path="/affiliate-disclosure" element={<InfoPages/>}/>
     <Route path="/privacy" element={<InfoPages/>}/>
     <Route path="/terms" element={<InfoPages/>}/>
     <Route path="/contact" element={<InfoPages/>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Routes></main><Footer/><Toast/></>;
+  </Routes></main>{!isAdmin&&<Footer/>}{!isAdmin&&<Toast/>}</>;
 }
 
 export default function App() {
