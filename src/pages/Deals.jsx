@@ -1,0 +1,4 @@
+import {Link} from 'react-router-dom';
+import {products} from '../data/products';
+import ProductCard from '../components/common/ProductCard';
+export default function Deals(){const list=products.filter(p=>p.price<=500).sort((a,b)=>a.price-b.price);return <section className="container-wide py-12 sm:py-16"><p className="eyebrow text-[#9a805e]">Marketplace snapshots</p><h1 className="mt-2 font-display text-4xl sm:text-5xl">The under ₹500 edit.</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-[#77766f]">Lower-priced listings from four marketplaces. Prices and stock can change; check each store before ordering.</p><div className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{list.map(p=><ProductCard key={p.id} product={p}/>)}</div><Link to="/stylist" className="btn-primary mt-10 inline-flex px-5 py-3 text-xs">Build an outfit</Link></section>;}
