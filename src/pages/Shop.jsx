@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
@@ -18,6 +18,14 @@ export default function Shop() {
   const [searchValue, setSearchValue] = useState(params.get('q') || '');
   const [visibleCount, setVisibleCount] = useState(24);
   const query = params.get('q') || '';
+
+  useEffect(() => {
+    setCategory(params.get('category') || 'All');
+    setAudience(params.get('audience') || 'All');
+    setMaxPrice(Number(params.get('max')) || 10000);
+    setSearchValue(params.get('q') || '');
+    setVisibleCount(24);
+  }, [params]);
 
   const filtered = useMemo(() => {
     const term = query.toLowerCase().trim();
