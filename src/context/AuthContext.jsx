@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 
 const AuthContext = createContext(null);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -16,8 +18,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
-    async signIn(email, password) {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    async signInWithGoogle() {
+      const credential = await signInWithPopup(auth, googleProvider);
       setUser(credential.user);
       return credential;
     },
