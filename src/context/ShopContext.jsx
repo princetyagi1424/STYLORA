@@ -89,6 +89,9 @@ export function ShopProvider({ children }) {
       setCart((current) => current.filter((item) => item.id !== id));
       setToast('Removed from your cart');
     },
+    clearCart() {
+      setCart([]);
+    },
     toggleCompare(id) {
       setCompare((current) => {
         if (current.includes(id)) {
