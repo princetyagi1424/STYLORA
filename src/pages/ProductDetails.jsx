@@ -9,7 +9,8 @@ export default function ProductDetails() {
   const { id } = useParams();
   const product = products.find((item) => item.id === id);
   const { wishlist, compare, toggleWishlist, addToCart, toggleCompare } = useShop();
-  const [imageFailed, setImageFailed] = useState(false);\n  const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState(0);
 
   if (!product) {
     return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Product not found.</h1><Link to="/shop" className="mt-4 inline-block text-[#315b4c] underline">Back to shop</Link></section>;
