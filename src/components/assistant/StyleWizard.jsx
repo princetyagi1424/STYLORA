@@ -24,10 +24,10 @@ const steps = [
 
 function findLooks({ audience, budget, style }) {
   const tops = products.filter(
-    (product) => product.category === 'Tops' && product.style.includes(style),
+    (product) => product.image && product.productUrl && product.category === 'Tops' && product.style.includes(style),
   );
   const bottoms = products.filter(
-    (product) => product.category === 'Bottoms' && product.style.includes(style),
+    (product) => product.image && product.productUrl && product.category === 'Bottoms' && product.style.includes(style),
   );
 
   const combinations = [];
