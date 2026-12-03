@@ -41,7 +41,7 @@ export default function Checkout() {
     if (!user) return;
     setForm((current) => ({
       ...current,
-      name: current.name || user.user_metadata?.full_name || user.user_metadata?.name || user.identities?.[0]?.identity_data?.full_name || '',
+      name: current.name || user.displayName || '',
       email: user.email || current.email,
       phone: current.phone || user.user_metadata?.phone || '',
     }));
@@ -155,7 +155,7 @@ export default function Checkout() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#555]">Full name<input required value={form.name} onChange={e=>update('name',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="name"/></label>
               <label className="text-xs font-semibold text-[#555]">Mobile number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={form.phone} onChange={e=>update('phone',e.target.value.replace(/\D/g,'').slice(0,10))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="tel"/></label>
-              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Google account email<input required type="email" value={user.email || form.email} readOnly className="mt-1 h-11 w-full rounded-lg border border-[#ddd] bg-[#f7f8f7] px-3 text-sm text-[#555]" autoComplete="email"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Account email<input required type="email" value={user.email || form.email} readOnly className="mt-1 h-11 w-full rounded-lg border border-[#ddd] bg-[#f7f8f7] px-3 text-sm text-[#555]" autoComplete="email"/></label>
               <label className="text-xs font-semibold text-[#555] sm:col-span-2">House / Flat / Building number<input required value={form.address1} onChange={e=>update('address1',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line1" placeholder="House no., flat, building"/></label>
               <label className="text-xs font-semibold text-[#555] sm:col-span-2">Street / Road / Area / Locality<input required value={form.street} onChange={e=>update('street',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level3" placeholder="Street, road, colony or locality"/></label>
               <label className="text-xs font-semibold text-[#555] sm:col-span-2">Landmark (optional)<input value={form.address2} onChange={e=>update('address2',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" placeholder="Nearby landmark"/></label>
