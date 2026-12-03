@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, CreditCard, MapPin, PackageCheck, Truck } from
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/ShopContext';
 import { useCatalog } from '../context/CatalogContext';
-import { supabase } from '../lib/supabase';
+import { invokeCommerce } from '../lib/commerce';
 import { formatPrice } from '../utils/format';
 
 export default function Checkout() {
@@ -70,7 +70,7 @@ export default function Checkout() {
       if (!user) { navigate('/account?next=/checkout'); return; }
       if (!items.length) { setError('Your cart is empty. Add a product before checkout.'); return; }
       if (!supabase) throw new Error('The STYLORA checkout service is not configured.');
-      const { data, error: invokeError } = await supabase.functions.invoke('commerce-api', {
+      const data = await invokeCommerce(
         body: {
           action: 'place_order',
           paymentMethod,
@@ -82,8 +82,7 @@ export default function Checkout() {
             address2: form.address2,
           },
         },
-      });
-      if (invokeError) throw new Error(data?.error || invokeError.message || 'Could not place your order.');
+      );
       if (data?.error) throw new Error(data.error);
       if (!data?.order?.order_number) throw new Error('The order service did not return a valid order confirmation. Please retry.');
 
@@ -108,10 +107,10 @@ export default function Checkout() {
         theme: { color: '#315b4c' },
         handler: async (response) => {
           try {
-            const { data: verified, error: verifyError } = await supabase.functions.invoke('commerce-api', {
+            const verified = await invokeCommerce(
               body: { action: 'verify_payment', orderId: data.order.id, ...response },
-            });
-            if (verifyError || !verified?.ok) throw new Error(verified?.error || verifyError?.message || 'Payment verification failed.');
+            );
+            if (!verified?.ok) throw new Error(verified?.error || 'Payment verification failed.');
             if (isCartCheckout) clearCart();
             else items.forEach((item) => removeFromCart(item.id));
             clearCheckout();
