@@ -7,6 +7,7 @@ export function CatalogProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [onlinePaymentsEnabled, setOnlinePaymentsEnabled] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!supabase) {
@@ -21,6 +22,7 @@ export function CatalogProvider({ children }) {
       setLoading(false);
       return;
     }
+    setOnlinePaymentsEnabled(Boolean(data.onlinePaymentsEnabled));
     setProducts(data.products.map((item) => ({
       ...item,
       price: Number(item.onlinePrice),
@@ -32,7 +34,7 @@ export function CatalogProvider({ children }) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const value = useMemo(() => ({ products, loading, error, refresh }), [products, loading, error, refresh]);
+  const value = useMemo(() => ({ products, loading, error, refresh, onlinePaymentsEnabled }), [products, loading, error, refresh, onlinePaymentsEnabled]);
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 
