@@ -4,13 +4,13 @@ A responsive shopping-discovery and budget outfit-planning web app built with Re
 
 ## Features
 - Responsive desktop and mobile navigation with quick search.
-- Curated product listings from Amazon India, Flipkart, Meesho and Myntra.
+- Curated product listings from Amazon India, Flipkart, Meesho, Myntra and AJIO.
 - Marketplace, audience, style, category and price filters.
 - Sorting by price and listing rating.
 - Product detail pages with validated direct marketplace links.
 - Browser-persisted wishlist.
 - Five-step Smart Stylist with budget-based two-piece outfit recommendations.
-- Curated outfit combinations and under-₹500 listing view.
+- Curated outfit combinations, under-₹500 picks, footwear and college backpacks.
 - About, privacy, terms and affiliate disclosure pages.
 
 ## Run locally
