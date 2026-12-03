@@ -9,7 +9,7 @@ export default function ProductDetails() {
   const { id } = useParams();
   const product = products.find((item) => item.id === id);
   const { wishlist, compare, toggleWishlist, addToCart, toggleCompare } = useShop();
-  const [imageFailed, setImageFailed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);\n  const [selectedPhoto, setSelectedPhoto] = useState(0);
 
   if (!product) {
     return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Product not found.</h1><Link to="/shop" className="mt-4 inline-block text-[#315b4c] underline">Back to shop</Link></section>;
@@ -19,7 +19,7 @@ export default function ProductDetails() {
   const compared = compare.includes(product.id);
   const storeUrl = safeMarketplaceUrl(product.productUrl, product.marketplace);
   const photos = [...new Set((product.images || [product.image]).filter(Boolean))];
-  const image = photos[0] && !imageFailed ? photos[0] : null;
+  const image = photos[selectedPhoto] && !imageFailed ? photos[selectedPhoto] : null;
 
   return (
     <section className="container-wide py-6 sm:py-9">
@@ -29,7 +29,7 @@ export default function ProductDetails() {
           <div className="relative aspect-[4/4.6] overflow-hidden rounded-xl bg-[#f3f4f2]">
             {image ? <img src={image} alt={product.name} className="h-full w-full object-contain" onError={() => setImageFailed(true)}/> : <div className="grid h-full place-items-center text-center text-[#777]"><span><ImageOff size={34} className="mx-auto"/><small className="mt-2 block text-xs">Original product photo unavailable</small></span></div>}
           </div>
-          {photos.length > 1 && <div className="mt-3 grid grid-cols-5 gap-2">{photos.slice(0,5).map((photo,index)=><button key={photo} onClick={() => setImageFailed(false)} className="aspect-square overflow-hidden rounded-md border border-[#ddd] bg-white"><img src={photo} alt={product.name + ' view ' + (index + 1)} className="h-full w-full object-contain"/></button>)}</div>}
+          {photos.length > 1 && <div className="mt-3 grid grid-cols-5 gap-2">{photos.slice(0,5).map((photo,index)=><button key={photo} onClick={() => { setSelectedPhoto(index); setImageFailed(false); }} aria-pressed={selectedPhoto === index} className={'aspect-square overflow-hidden rounded-md border bg-white ' + (selectedPhoto === index ? 'border-[#315b4c]' : 'border-[#ddd]')}><img src={photo} alt={product.name + ' view ' + (index + 1)} className="h-full w-full object-contain"/></button>)}</div>}
         </div>
 
         <div>
