@@ -34,6 +34,15 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
+    async signInWithGoogle(redirectTo) {
+      if (!supabase) throw new Error('STYLORA account service is not configured.');
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo },
+      });
+      if (error) throw error;
+      return data;
+    },
     async signIn(email, password) {
       if (!supabase) throw new Error('STYLORA account service is not configured.');
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });

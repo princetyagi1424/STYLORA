@@ -43,7 +43,7 @@ export default function Cart() {
             <h2 className="text-lg font-bold">Order estimate</h2>
             <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between"><span className="text-[#555]">Online payment</span><strong>{formatPrice(onlineSubtotal)}</strong></div><div className="flex justify-between"><span className="text-[#555]">Cash on delivery</span><strong>{formatPrice(codSubtotal)}</strong></div></div>
             <p className="mt-4 text-[11px] leading-5 text-[#777]">Delivery fees, if applicable, will be shown before the order is confirmed. The admin will arrange the supplier purchase and delivery.</p>
-            <button onClick={()=>navigate('/checkout')} className="btn-primary mt-5 w-full">Continue to checkout <ArrowRight size={15}/></button>
+            <button onClick={()=>navigate('/checkout?source=cart')} className="btn-primary mt-5 w-full">Continue to checkout <ArrowRight size={15}/></button>
           </aside>
         </div>
       ) : (

@@ -5,6 +5,7 @@ const KEYS = {
   wishlist: 'stylora-wishlist-v2',
   cart: 'stylora-cart-v1',
   compare: 'stylora-compare-v1',
+  checkout: 'stylora-checkout-v1',
 };
 
 function readArray(key, validate) {
@@ -30,10 +31,17 @@ function readCompare() {
   return [...new Set(readArray(KEYS.compare, (id) => typeof id === 'string'))].slice(0, 4);
 }
 
+function readCheckout() {
+  return readArray(KEYS.checkout, (item) => (
+    item && typeof item.id === 'string' && Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0
+  )).map((item) => ({ id: item.id, quantity: Math.min(10, Math.max(1, Math.floor(Number(item.quantity)))) })).slice(0, 20);
+}
+
 export function ShopProvider({ children }) {
   const [wishlist, setWishlist] = useState(readWishlist);
   const [cart, setCart] = useState(readCart);
   const [compare, setCompare] = useState(readCompare);
+  const [checkoutItems, setCheckoutItems] = useState(readCheckout);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -49,6 +57,10 @@ export function ShopProvider({ children }) {
   }, [compare]);
 
   useEffect(() => {
+    try { localStorage.setItem(KEYS.checkout, JSON.stringify(checkoutItems)); } catch { /* Storage may be unavailable. */ }
+  }, [checkoutItems]);
+
+  useEffect(() => {
     if (!toast) return undefined;
     const timer = window.setTimeout(() => setToast(''), 2400);
     return () => window.clearTimeout(timer);
@@ -58,6 +70,7 @@ export function ShopProvider({ children }) {
     wishlist,
     cart,
     compare,
+    checkoutItems,
     toast,
     cartCount: cart.reduce((sum, item) => sum + item.quantity, 0),
     toggleWishlist(id) {
@@ -66,6 +79,13 @@ export function ShopProvider({ children }) {
         setToast(exists ? 'Removed from your wishlist' : 'Saved to your wishlist');
         return exists ? current.filter((item) => item !== id) : [...current, id];
       });
+    },
+    beginCheckout(id) {
+      setCheckoutItems([{ id, quantity: 1 }]);
+      setToast('Product ready for checkout');
+    },
+    clearCheckout() {
+      setCheckoutItems([]);
     },
     addToCart(id) {
       setCart((current) => {
@@ -107,7 +127,7 @@ export function ShopProvider({ children }) {
       });
     },
     notify(message) { setToast(message); },
-  }), [wishlist, cart, compare, toast]);
+  }), [wishlist, cart, compare, checkoutItems, toast]);
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

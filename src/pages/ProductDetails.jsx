@@ -4,13 +4,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { formatPrice } from '../utils/format';
 import { useShop } from '../context/ShopContext';
 import { useCatalog } from '../context/CatalogContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading } = useCatalog();
+  const { user, loading: authLoading } = useAuth();
   const product = products.find((item) => item.id === id);
-  const { wishlist, compare, toggleWishlist, addToCart, toggleCompare } = useShop();
+  const { wishlist, compare, toggleWishlist, addToCart, beginCheckout, toggleCompare } = useShop();
   const [imageFailed, setImageFailed] = useState(false);
   if (loading) return <section className="container-wide py-20 text-center text-sm text-[#666]">Loading product…</section>;
   if (!product) return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Product not found.</h1><Link to="/shop" className="mt-4 inline-block text-[#315b4c] underline">Back to shop</Link></section>;
@@ -21,8 +23,8 @@ export default function ProductDetails() {
   const onlinePrice = Number(product.onlinePrice ?? product.price);
 
   function buyNow() {
-    addToCart(product.id);
-    navigate('/checkout');
+    beginCheckout(product.id);
+    navigate(user ? '/checkout?source=buy' : '/account?next=' + encodeURIComponent('/checkout?source=buy'));
   }
 
   return (
@@ -60,7 +62,7 @@ export default function ProductDetails() {
             <button onClick={() => addToCart(product.id)} className="btn-outline"><ShoppingCart size={16}/> Add to cart</button>
             <button onClick={() => toggleWishlist(product.id)} className="btn-outline"><Heart size={16} fill={saved ? '#315b4c' : 'none'} color={saved ? '#315b4c' : 'currentColor'}/>{saved ? 'Saved to wishlist' : 'Save to wishlist'}</button>
             <button onClick={() => toggleCompare(product.id)} className="btn-outline sm:col-span-2"><Scale size={16}/>{compared ? 'Remove from comparison' : 'Compare product'}</button>
-            <button onClick={buyNow} className="btn-primary sm:col-span-2"><Zap size={16}/> Buy now</button>
+            <button onClick={buyNow} disabled={authLoading} className="btn-primary sm:col-span-2 disabled:cursor-wait disabled:opacity-60"><Zap size={16}/> Buy now</button>
           </div>
 
           <div className="mt-5 flex gap-2 rounded-xl border border-[#e7e7e7] p-3">

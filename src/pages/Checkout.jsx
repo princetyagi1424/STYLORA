@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, CreditCard, MapPin, PackageCheck, Truck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useShop } from '../context/ShopContext';
@@ -9,15 +9,18 @@ import { formatPrice } from '../utils/format';
 
 export default function Checkout() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { cart, clearCart } = useShop();
+  const { user, loading: authLoading } = useAuth();
+  const { cart, clearCart, removeFromCart, checkoutItems, clearCheckout } = useShop();
   const { products, loading, onlinePaymentsEnabled } = useCatalog();
+  const [params] = useSearchParams();
+  const isCartCheckout = params.get('source') === 'cart';
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [form, setForm] = useState({
     name: user?.user_metadata?.full_name || '',
     email: user?.email || '',
     phone: user?.user_metadata?.phone || '',
     address1: '',
+    street: '',
     address2: '',
     city: '',
     state: '',
@@ -27,11 +30,22 @@ export default function Checkout() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const items = useMemo(() => cart.map((entry) => ({
+  const checkoutSource = isCartCheckout ? cart : (checkoutItems.length ? checkoutItems : cart);
+  const items = useMemo(() => checkoutSource.map((entry) => ({
     id: entry.id,
     quantity: entry.quantity,
     product: products.find((p) => p.id === entry.id),
-  })).filter((entry) => entry.product), [cart, products]);
+  })).filter((entry) => entry.product), [checkoutSource, products]);
+
+  useEffect(() => {
+    if (!user) return;
+    setForm((current) => ({
+      ...current,
+      name: current.name || user.user_metadata?.full_name || user.user_metadata?.name || user.identities?.[0]?.identity_data?.full_name || '',
+      email: user.email || current.email,
+      phone: current.phone || user.user_metadata?.phone || '',
+    }));
+  }, [user]);
   const onlineTotal = items.reduce((sum, item) => sum + Number(item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const codTotal = items.reduce((sum, item) => sum + Number(item.product.codPrice ?? item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const total = paymentMethod === 'cod' ? codTotal : onlineTotal;
@@ -61,14 +75,22 @@ export default function Checkout() {
           action: 'place_order',
           paymentMethod,
           items: items.map(({id,quantity}) => ({id,quantity})),
-          customer: form,
+          customer: {
+            ...form,
+            email: user.email || form.email,
+            address1: [form.address1, form.street].map((part) => part.trim()).filter(Boolean).join(', '),
+            address2: form.address2,
+          },
         },
       });
       if (invokeError) throw new Error(data?.error || invokeError.message || 'Could not place your order.');
       if (data?.error) throw new Error(data.error);
+      if (!data?.order?.order_number) throw new Error('The order service did not return a valid order confirmation. Please retry.');
 
       if (paymentMethod === 'cod') {
-        clearCart();
+        if (isCartCheckout) clearCart();
+        else items.forEach((item) => removeFromCart(item.id));
+        clearCheckout();
         navigate('/orders?placed=' + encodeURIComponent(data.order.order_number), { replace: true });
         return;
       }
@@ -90,7 +112,9 @@ export default function Checkout() {
               body: { action: 'verify_payment', orderId: data.order.id, ...response },
             });
             if (verifyError || !verified?.ok) throw new Error(verified?.error || verifyError?.message || 'Payment verification failed.');
-            clearCart();
+            if (isCartCheckout) clearCart();
+            else items.forEach((item) => removeFromCart(item.id));
+            clearCheckout();
             navigate('/orders?placed=' + encodeURIComponent(data.order.order_number), { replace: true });
           } catch (e) {
             setError(e.message || 'Payment received, but confirmation is pending. Contact support with order ' + data.order.order_number + '.');
@@ -110,9 +134,11 @@ export default function Checkout() {
     }
   }
 
-  if (!user) return <section className="container-wide min-h-[55vh] py-16 text-center"><h1 className="text-2xl font-bold">Sign in to continue</h1><p className="mt-2 text-sm text-[#666]">Your order and delivery updates will be saved to your account.</p><Link to="/account?next=/checkout" className="btn-primary mt-5">Sign in or create account</Link></section>;
-
-  if (loading) return <section className="container-wide py-16 text-center text-sm text-[#666]">Loading your checkout…</section>;
+  if (authLoading || loading) return <section className="container-wide py-16 text-center text-sm text-[#666]">Preparing your secure checkout…</section>;
+  if (!user && items.length) {
+    const checkoutPath = '/checkout?source=' + (isCartCheckout ? 'cart' : 'buy');
+    return <Navigate to={'/account?next=' + encodeURIComponent(checkoutPath)} replace />;
+  }
 
   return (
     <section className="container-wide py-7 sm:py-10">
@@ -126,12 +152,14 @@ export default function Checkout() {
         <div className="space-y-5">
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-base font-bold"><MapPin size={17} className="text-[#315b4c]"/> Delivery details</h2>
+            <p className="mt-1 text-xs leading-5 text-[#777]">Please enter a complete Indian delivery address. Your Google account email is used for order updates.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#555]">Full name<input required value={form.name} onChange={e=>update('name',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="name"/></label>
               <label className="text-xs font-semibold text-[#555]">Mobile number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={form.phone} onChange={e=>update('phone',e.target.value.replace(/\D/g,'').slice(0,10))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="tel"/></label>
-              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Email address<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="email"/></label>
-              <label className="text-xs font-semibold text-[#555] sm:col-span-2">House number, street and area<input required value={form.address1} onChange={e=>update('address1',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line1"/></label>
-              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Landmark (optional)<input value={form.address2} onChange={e=>update('address2',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line2"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Google account email<input required type="email" value={user.email || form.email} readOnly className="mt-1 h-11 w-full rounded-lg border border-[#ddd] bg-[#f7f8f7] px-3 text-sm text-[#555]" autoComplete="email"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">House / Flat / Building number<input required value={form.address1} onChange={e=>update('address1',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line1" placeholder="House no., flat, building"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Street / Road / Area / Locality<input required value={form.street} onChange={e=>update('street',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level3" placeholder="Street, road, colony or locality"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Landmark (optional)<input value={form.address2} onChange={e=>update('address2',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" placeholder="Nearby landmark"/></label>
               <label className="text-xs font-semibold text-[#555]">City<input required value={form.city} onChange={e=>update('city',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level2"/></label>
               <label className="text-xs font-semibold text-[#555]">State<input required value={form.state} onChange={e=>update('state',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level1"/></label>
               <label className="text-xs font-semibold text-[#555]">PIN code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.pincode} onChange={e=>update('pincode',e.target.value.replace(/\D/g,'').slice(0,6))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="postal-code"/></label>

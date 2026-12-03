@@ -30,7 +30,7 @@ function Toast() {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isAdmin = pathname.startsWith('/prince/admin');
+  const isAdmin = pathname.startsWith('/prince/admin') || pathname.startsWith('/admin');
   return <><ScrollToTop/>{!isAdmin&&<Navbar/>}<main><Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/discover" element={<Navigate to="/shop" replace/>}/>
@@ -44,7 +44,9 @@ function AppShell() {
     <Route path="/account" element={<AuthPage/>}/>
     <Route path="/checkout" element={<Checkout/>}/>
     <Route path="/orders" element={<MyOrders/>}/>
-    <Route path="/prince/admin" element={<AdminPortal/>}/>
+    <Route path="/admin" element={<Navigate to="/prince/admin" replace/>}/>
+    <Route path="/admin/*" element={<Navigate to="/prince/admin" replace/>}/>
+    <Route path="/prince/admin" element={<AdminPortal/>}/> 
     <Route path="/about" element={<InfoPages/>}/>
     <Route path="/affiliate-disclosure" element={<InfoPages/>}/>
     <Route path="/privacy" element={<InfoPages/>}/>

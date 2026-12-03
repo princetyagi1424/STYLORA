@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Heart, Star, ShoppingCart, Scale, ImageOff } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Heart, Star, ShoppingCart, Scale, ImageOff, Zap } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../../context/ShopContext';
+import { useAuth } from '../../context/AuthContext';
 import { formatPrice } from '../../utils/format';
 
 export default function ProductCard({ product }) {
-  const { wishlist, compare, toggleWishlist, addToCart, toggleCompare } = useShop();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { wishlist, compare, toggleWishlist, addToCart, beginCheckout, toggleCompare } = useShop();
   const [imageFailed, setImageFailed] = useState(false);
+  function buyNow() {
+    beginCheckout(product.id);
+    navigate(user ? '/checkout?source=buy' : '/account?next=' + encodeURIComponent('/checkout?source=buy'));
+  }
   const saved = wishlist.includes(product.id);
   const compared = compare.includes(product.id);
   return (
@@ -30,9 +37,10 @@ export default function ProductCard({ product }) {
         <Link to={'/product/' + product.id} className="block min-h-[42px] text-[13px] font-semibold leading-5 text-[#252525] hover:text-[#315b4c]">{product.name}</Link>
         <div className="mt-2 flex items-end justify-between gap-2"><strong className="text-lg">{formatPrice(product.onlinePrice ?? product.price)}</strong><span className="text-[10px] text-[#777]">Online</span></div>
         <p className="mt-1 min-h-[28px] text-[10px] leading-4 text-[#777]">COD: {formatPrice(product.codPrice ?? product.price)}</p>
-        <div className="mt-3 grid grid-cols-[1fr_42px] gap-2">
-          <button onClick={() => addToCart(product.id)} className="flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#315b4c] px-2 text-xs font-bold text-white hover:bg-[#25483b]"><ShoppingCart size={14}/> Add to cart</button>
-          <Link to={'/product/' + product.id} aria-label={'View product details for ' + product.name} className="grid min-h-10 place-items-center rounded-md border border-[#ddd] text-[#333] hover:bg-[#f5f7f5]"><Scale size={15}/></Link>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button onClick={() => addToCart(product.id)} className="flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-[#315b4c] px-2 text-[11px] font-bold text-[#315b4c] hover:bg-[#edf4f0]"><ShoppingCart size={13}/> Add to cart</button>
+          <button onClick={buyNow} disabled={authLoading} className="flex min-h-10 items-center justify-center gap-1.5 rounded-md bg-[#315b4c] px-2 text-[11px] font-bold text-white hover:bg-[#25483b] disabled:opacity-60"><Zap size={13}/> Buy now</button>
+          <Link to={'/product/' + product.id} className="col-span-2 flex min-h-8 items-center justify-center rounded-md bg-[#f5f6f5] text-[10px] font-semibold text-[#555] hover:bg-[#edf4f0]">View product details</Link>
         </div>
       </div>
     </article>

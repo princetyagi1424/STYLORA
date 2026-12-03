@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { ArrowLeft, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, LockKeyhole, Mail } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { user, signIn, signUp } = useAuth();
+  const { user, signIn, signUp, signInWithGoogle } = useAuth();
   const requestedNext = params.get('next') || '/orders';
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/orders';
   const [mode, setMode] = useState('login');
@@ -15,11 +15,29 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (user) navigate(next, { replace: true });
+  }, [user, next, navigate]);
+
   if (user) {
-    return <section className="container-wide min-h-[55vh] py-16 text-center"><h1 className="text-2xl font-bold">You’re signed in</h1><p className="mt-2 text-sm text-[#666]">Your STYLORA account is ready.</p><Link to={next} className="btn-primary mt-5">Continue</Link></section>;
+    return <section className="container-wide min-h-[55vh] py-16 text-center"><h1 className="text-2xl font-bold">Signed in successfully</h1><p className="mt-2 text-sm text-[#666]">Taking you back to your STYLORA order…</p></section>;
+  }
+
+  async function continueWithGoogle() {
+    setGoogleBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const redirectTo = new URL('/account?next=' + encodeURIComponent(next), window.location.origin).toString();
+      await signInWithGoogle(redirectTo);
+    } catch (e) {
+      setError(e.message || 'Google sign-in could not be started. Check the Google provider setup in Supabase.');
+      setGoogleBusy(false);
+    }
   }
 
   async function submit(event) {
@@ -59,7 +77,12 @@ export default function AuthPage() {
           <button onClick={()=>{setMode('signup');setError('');setMessage('');}} className={'rounded-md py-2 '+(mode==='signup'?'bg-white text-[#315b4c] shadow-sm':'text-[#777]')}>Create account</button>
         </div>
 
-        <form onSubmit={submit} className="mt-5 space-y-3">
+        <button type="button" onClick={continueWithGoogle} disabled={googleBusy || busy} className="mt-5 flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#dcdcdc] bg-white text-sm font-bold text-[#292929] shadow-sm transition hover:bg-[#fafafa] disabled:cursor-wait disabled:opacity-60">
+          <span className="grid h-6 w-6 place-items-center rounded-full border border-[#eee] text-base font-bold text-[#4285f4]">G</span>
+          {googleBusy ? 'Connecting to Google…' : 'Continue with Google'}
+        </button>
+        <div className="my-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-[#999]"><span className="h-px flex-1 bg-[#eee]"/><span>or use email</span><span className="h-px flex-1 bg-[#eee]"/></div>
+        <form onSubmit={submit} className="space-y-3">
           {mode==='signup' && <>
             <label className="block text-xs font-semibold text-[#555]">Full name<input required value={name} onChange={e=>setName(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm outline-none focus:border-[#315b4c]" placeholder="Your name"/></label>
             <label className="block text-xs font-semibold text-[#555]">Phone number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm outline-none focus:border-[#315b4c]" placeholder="10-digit mobile number"/></label>
