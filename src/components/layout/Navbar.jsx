@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Heart, Menu, Search, ShoppingBag, ShoppingCart, X, Scale } from 'lucide-react';
+import { Heart, Menu, Search, ShoppingBag, ShoppingCart, X, Scale, UserRound, PackageCheck } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useShop } from '../../context/ShopContext';
+import { useAuth } from '../../context/AuthContext';
 
 const navItems = [
   { label: 'Home', to: '/' },
@@ -16,6 +17,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const { wishlist, cartCount, compare } = useShop();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -48,6 +50,8 @@ export default function Navbar() {
               <Search size={16} className="shrink-0 text-[#777]"/>
               <input value={query} onChange={(event) => setQuery(event.target.value)} className="w-full bg-transparent text-[13px] outline-none" placeholder="Search products" aria-label="Search products"/>
             </form>
+            <Link to="/orders" className="hidden h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold hover:bg-[#f7f7f7] lg:flex" title="My orders"><PackageCheck size={17}/> Orders</Link>
+            <Link to={user?'/orders':'/account'} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-[#f7f7f7]" aria-label={user?'My account and orders':'Sign in'} title={user?'My account':'Sign in'}><UserRound size={18}/></Link>
             <Link to="/compare" className="relative grid h-10 w-10 place-items-center rounded-lg hover:bg-[#f7f7f7]" aria-label={'Compare, ' + compare.length + ' products'} title="Compare"><Scale size={18}/>{compare.length > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#315b4c] px-1 text-[9px] font-bold text-white">{compare.length}</span>}</Link>
             <Link to="/wishlist" className="relative grid h-10 w-10 place-items-center rounded-lg hover:bg-[#f7f7f7]" aria-label={'Wishlist, ' + wishlist.length + ' saved'} title="Wishlist"><Heart size={18}/>{wishlist.length > 0 && <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#315b4c] px-1 text-[9px] font-bold text-white">{wishlist.length > 9 ? '9+' : wishlist.length}</span>}</Link>
             <Link to="/cart" className="relative grid h-10 w-10 place-items-center rounded-lg border border-[#e7e7e7]" aria-label={'Cart, ' + cartCount + ' items'} title="Cart"><ShoppingCart size={18}/>{cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#315b4c] px-1 text-[10px] font-bold text-white">{cartCount > 9 ? '9+' : cartCount}</span>}</Link>
@@ -76,10 +80,11 @@ export default function Navbar() {
             <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
               <Link to="/cart" className="rounded-lg border p-3">Cart ({cartCount})</Link>
               <Link to="/compare" className="rounded-lg border p-3">Compare ({compare.length})</Link>
-              <Link to="/wishlist" className="rounded-lg border p-3 col-span-2">Wishlist ({wishlist.length})</Link>
+              <Link to="/wishlist" className="rounded-lg border p-3">Wishlist ({wishlist.length})</Link>
+              <Link to={user?'/orders':'/account'} className="rounded-lg border p-3">{user?'My orders':'Sign in'}</Link>
             </div>
             <Link to="/stylist" className="btn-primary mt-3">Help me build an outfit</Link>
-            <p className="mt-auto text-xs leading-5 text-[#777]">Choose a product, check the original store details and complete your purchase there.</p>
+            <p className="mt-auto text-xs leading-5 text-[#777]">Place your order on STYLORA and follow delivery updates from your account.</p>
           </aside>
         </div>
       )}
