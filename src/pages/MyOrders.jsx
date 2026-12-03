@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PackageCheck, RefreshCw, Truck, CheckCircle2, Clock3, MapPin, Ban } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
+import { invokeCommerce } from '../lib/commerce';
 import { formatPrice } from '../utils/format';
 
 const labels = {
@@ -24,10 +24,10 @@ export default function MyOrders() {
   const [busyOrderId, setBusyOrderId] = useState('');
 
   const refresh = useCallback(async () => {
-    if (!user || !supabase) { setLoading(false); return; }
-    const { data, error: invokeError } = await supabase.functions.invoke('commerce-api', { body: { action: 'my_orders' } });
-    if (invokeError || data?.error) {
-      setError(data?.error || invokeError?.message || 'Could not load orders.');
+    if (!user) { setLoading(false); return; }
+    const data = await invokeCommerce({ action: 'my_orders' });
+    if (data?.error) {
+      setError(data.error);
       setLoading(false);
       return;
     }
@@ -45,8 +45,10 @@ export default function MyOrders() {
   async function cancelOrder(order) {
     if (!window.confirm('Cancel order ' + order.order_number + '?')) return;
     setBusyOrderId(order.id); setError('');
-    const { data, error: invokeError } = await supabase.functions.invoke('commerce-api', { body: { action: 'cancel_order', orderId: order.id } });
-    if (invokeError || data?.error) setError(data?.error || invokeError?.message || 'Could not cancel this order.');
+    let data;
+    try { data = await invokeCommerce({ action: 'cancel_order', orderId: order.id }); }
+    catch (e) { setError(e.message || 'Could not cancel this order.'); }
+    if (data?.error) setError(data.error);
     else await refresh();
     setBusyOrderId('');
   }
