@@ -7,17 +7,17 @@ import ProductCard from '../common/ProductCard';
 const steps = [
   {
     key: 'audience',
-    title: 'Kis ke liye shopping kar rahe ho?',
+    title: 'Who are you shopping for?',
     choices: ['Women', 'Men', 'All styles'],
   },
   {
     key: 'budget',
-    title: 'Kitna budget hai?',
+    title: 'What is your budget?',
     type: 'budget',
   },
   {
     key: 'style',
-    title: 'Kaisa style pasand hai?',
+    title: 'Which style do you prefer?',
     choices: ['Casual', 'Minimal', 'Streetwear', 'Smart casual'],
   },
 ];
@@ -113,11 +113,11 @@ export default function StyleWizard() {
           className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#315b4c]"
         >
           <ArrowLeft size={16} />
-          Preferences badlo
+          Change preferences
         </button>
 
-        <p className="eyebrow text-[#315b4c]">Aapke budget ke options</p>
-        <h1 className="mt-2 text-3xl font-bold">Ye outfits try kar sakte ho</h1>
+        <p className="eyebrow text-[#315b4c]">Options within your budget</p>
+        <h1 className="mt-2 text-3xl font-bold">Outfits you can try</h1>
         <p className="mt-2 text-sm text-[#666]">
           {answers.audience} · {answers.style} · Budget {formatPrice(answers.budget)}
         </p>
@@ -149,22 +149,22 @@ export default function StyleWizard() {
           </div>
         ) : (
           <div className="mt-6 rounded-lg border border-[#e7e7e7] p-6">
-            <p className="font-bold">Is budget aur style mein full outfit nahi mila.</p>
+            <p className="font-bold">No complete outfit found within this budget.</p>
             <p className="mt-1 text-sm text-[#666]">
-              Budget badhao ya style change karke dekho.
+              Increase your budget or choose a different style.
             </p>
             <button
               onClick={() => setShowResults(false)}
               className="btn-primary mt-4"
             >
-              Preferences change karo
+              Change preferences
             </button>
           </div>
         )}
 
         <p className="mt-6 text-[11px] leading-5 text-[#777]">
-          Ye suggestions marketplace listing snapshots par based hain. Delivery, size,
-          colour, stock aur final checkout amount store par verify karein.
+          These suggestions are based on marketplace listing snapshots. Verify delivery, size,
+          colour, stock and the final checkout total on the store.
         </p>
       </section>
     );
@@ -174,9 +174,9 @@ export default function StyleWizard() {
     <section className="container-wide py-8 sm:py-10">
       <div className="mx-auto max-w-2xl">
         <p className="eyebrow text-[#315b4c]">Simple outfit finder</p>
-        <h1 className="mt-2 text-3xl font-bold">Apna budget outfit banao</h1>
+        <h1 className="mt-2 text-3xl font-bold">Build an outfit within your budget</h1>
         <p className="mt-2 text-sm text-[#666]">
-          Sirf 3 chhote steps. Koi account ki zaroorat nahi.
+          Just 3 quick steps. No account required.
         </p>
 
         <div className="my-6 flex gap-1.5">
@@ -269,7 +269,7 @@ export default function StyleWizard() {
 
         <p className="mt-4 flex items-center gap-2 text-[11px] text-[#777]">
           <Wallet size={14} />
-          Aapke choices isi browser mein rehte hain.
+          Your selections stay in this browser.
         </p>
       </div>
     </section>
