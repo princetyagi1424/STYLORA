@@ -23,7 +23,7 @@ function readWishlist() {
 function readCart() {
   return readArray(KEYS.cart, (item) => (
     item && typeof item.id === 'string' && Number.isFinite(Number(item.quantity)) && Number(item.quantity) > 0
-  )).map((item) => ({ id: item.id, quantity: Math.min(20, Math.max(1, Math.floor(Number(item.quantity)))) })).slice(0, 100);
+  )).map((item) => ({ id: item.id, quantity: Math.min(10, Math.max(1, Math.floor(Number(item.quantity)))) })).slice(0, 100);
 }
 
 function readCompare() {
@@ -71,7 +71,7 @@ export function ShopProvider({ children }) {
       setCart((current) => {
         const exists = current.find((item) => item.id === id);
         if (exists) {
-          return current.map((item) => item.id === id ? { ...item, quantity: Math.min(20, item.quantity + 1) } : item);
+          return current.map((item) => item.id === id ? { ...item, quantity: Math.min(10, item.quantity + 1) } : item);
         }
         return [...current, { id, quantity: 1 }];
       });
@@ -83,7 +83,7 @@ export function ShopProvider({ children }) {
         setCart((current) => current.filter((item) => item.id !== id));
         return;
       }
-      setCart((current) => current.map((item) => item.id === id ? { ...item, quantity: Math.min(20, next) } : item));
+      setCart((current) => current.map((item) => item.id === id ? { ...item, quantity: Math.min(10, next) } : item));
     },
     removeFromCart(id) {
       setCart((current) => current.filter((item) => item.id !== id));
