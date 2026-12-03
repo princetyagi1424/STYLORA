@@ -3,7 +3,7 @@ import {Search} from 'lucide-react';
 import {useSearchParams} from 'react-router-dom';
 import {marketplaceNames,products} from '../data/products';
 import ProductCard from '../components/common/ProductCard';
-const categories=['All','Tops','Bottoms','Bags'],budgets=[199,299,499,999,2000];
+const categories=['All','Tops','Bottoms','Bags','Footwear','Backpacks'],budgets=[199,299,499,999,2000];
 export default function Shop(){
  const [params,setParams]=useSearchParams(),[category,setCategory]=useState(params.get('category')||'All'),[audience,setAudience]=useState(params.get('audience')||'All'),[marketplace,setMarketplace]=useState(params.get('marketplace')||'All'),[maxPrice,setMaxPrice]=useState(Number(params.get('max'))||10000),[sort,setSort]=useState('price-low');
  const query=params.get('q')||'';
