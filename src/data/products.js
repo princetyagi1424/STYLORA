@@ -2124,8 +2124,4 @@ export const products=[
   }
 ];
 export const marketplaceNames=[];
-export const outfitCombos=[
-{id:'men-ajio-campus',title:'Men: simple college look',note:'AJIO tee + Meesho black jeans',audience:'Men',productIds:['ajio-dnmx-men-green-tee','meesho-men-black-jeans'],badge:'₹468 SET'},
-{id:'men-amazon-campus',title:'Men: budget basics',note:'Amazon tee + Meesho black jeans',audience:'Men',productIds:['amazon-smowkly-tee','meesho-men-black-jeans'],badge:'₹497 SET'},
-{id:'women-college',title:'Women: easy everyday look',note:'AJIO tee + Meesho straight-fit jeans',audience:'Women',productIds:['ajio-rio-women-tee','meesho-women-jeans'],badge:'₹488 SET'}
-];
+export const outfitCombos=[];
