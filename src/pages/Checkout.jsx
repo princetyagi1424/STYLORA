@@ -1,0 +1,169 @@
+import { useMemo, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, CreditCard, MapPin, PackageCheck, Truck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useShop } from '../context/ShopContext';
+import { useCatalog } from '../context/CatalogContext';
+import { supabase } from '../lib/supabase';
+import { formatPrice } from '../utils/format';
+
+export default function Checkout() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { cart, clearCart } = useShop();
+  const { products, loading, onlinePaymentsEnabled } = useCatalog();
+  const [paymentMethod, setPaymentMethod] = useState('cod');
+  const [form, setForm] = useState({
+    name: user?.user_metadata?.full_name || '',
+    email: user?.email || '',
+    phone: user?.user_metadata?.phone || '',
+    address1: '',
+    address2: '',
+    city: '',
+    state: '',
+    pincode: '',
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const items = useMemo(() => cart.map((entry) => ({
+    id: entry.id,
+    quantity: entry.quantity,
+    product: products.find((p) => p.id === entry.id),
+  })).filter((entry) => entry.product), [cart, products]);
+  const onlineTotal = items.reduce((sum, item) => sum + Number(item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
+  const codTotal = items.reduce((sum, item) => sum + Number(item.product.codPrice ?? item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
+  const total = paymentMethod === 'cod' ? codTotal : onlineTotal;
+
+  function update(key, value) { setForm((prev) => ({ ...prev, [key]: value })); }
+
+  async function loadRazorpayScript() {
+    if (window.Razorpay) return true;
+    return new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      if (!user) { navigate('/account?next=/checkout'); return; }
+      if (!items.length) { setError('Your cart is empty. Add a product before checkout.'); return; }
+      if (!supabase) throw new Error('The STYLORA checkout service is not configured.');
+      const { data, error: invokeError } = await supabase.functions.invoke('commerce-api', {
+        body: {
+          action: 'place_order',
+          paymentMethod,
+          items: items.map(({id,quantity}) => ({id,quantity})),
+          customer: form,
+        },
+      });
+      if (invokeError) throw new Error(data?.error || invokeError.message || 'Could not place your order.');
+      if (data?.error) throw new Error(data.error);
+
+      if (paymentMethod === 'cod') {
+        clearCart();
+        navigate('/orders?placed=' + encodeURIComponent(data.order.order_number), { replace: true });
+        return;
+      }
+
+      const ready = await loadRazorpayScript();
+      if (!ready || !window.Razorpay) throw new Error('Payment checkout could not load. Contact STYLORA support before retrying.');
+      const options = {
+        key: data.razorpay.keyId,
+        amount: data.razorpay.amount,
+        currency: data.razorpay.currency,
+        name: 'STYLORA',
+        description: 'STYLORA order ' + data.order.order_number,
+        order_id: data.razorpay.orderId,
+        prefill: { name: form.name, email: form.email, contact: form.phone },
+        theme: { color: '#315b4c' },
+        handler: async (response) => {
+          try {
+            const { data: verified, error: verifyError } = await supabase.functions.invoke('commerce-api', {
+              body: { action: 'verify_payment', orderId: data.order.id, ...response },
+            });
+            if (verifyError || !verified?.ok) throw new Error(verified?.error || verifyError?.message || 'Payment verification failed.');
+            clearCart();
+            navigate('/orders?placed=' + encodeURIComponent(data.order.order_number), { replace: true });
+          } catch (e) {
+            setError(e.message || 'Payment received, but confirmation is pending. Contact support with order ' + data.order.order_number + '.');
+          }
+        },
+        modal: {
+          ondismiss: () => setNotice('Payment window closed. Your order is not confirmed until the payment is completed.'),
+        },
+      };
+      const checkout = new window.Razorpay(options);
+      checkout.on('payment.failed', (response) => setError(response.error?.description || 'Payment failed. You can retry from checkout.'));
+      checkout.open();
+    } catch (e) {
+      setError(e.message || 'Could not place your order. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!user) return <section className="container-wide min-h-[55vh] py-16 text-center"><h1 className="text-2xl font-bold">Sign in to continue</h1><p className="mt-2 text-sm text-[#666]">Your order and delivery updates will be saved to your account.</p><Link to="/account?next=/checkout" className="btn-primary mt-5">Sign in or create account</Link></section>;
+
+  if (loading) return <section className="container-wide py-16 text-center text-sm text-[#666]">Loading your checkout…</section>;
+
+  return (
+    <section className="container-wide py-7 sm:py-10">
+      <Link to="/cart" className="inline-flex items-center gap-2 text-xs font-semibold text-[#315b4c]"><ArrowLeft size={14}/> Back to cart</Link>
+      <p className="eyebrow mt-5 text-[#315b4c]">Secure order</p>
+      <h1 className="mt-2 text-3xl font-bold">Checkout</h1>
+      <p className="mt-2 text-sm text-[#666]">Your order will be arranged by STYLORA. The supplier and product-source details stay with the admin team.</p>
+
+      {!items.length ? <div className="mt-8 rounded-xl border border-[#e8e8e8] p-8 text-center"><PackageCheck size={30} className="mx-auto text-[#315b4c]"/><h2 className="mt-3 font-bold">Your cart is empty</h2><Link to="/shop" className="btn-primary mt-4">Browse products</Link></div> : (
+      <form onSubmit={submit} className="mt-7 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-5">
+          <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-bold"><MapPin size={17} className="text-[#315b4c]"/> Delivery details</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-[#555]">Full name<input required value={form.name} onChange={e=>update('name',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="name"/></label>
+              <label className="text-xs font-semibold text-[#555]">Mobile number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={form.phone} onChange={e=>update('phone',e.target.value.replace(/\D/g,'').slice(0,10))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="tel"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Email address<input required type="email" value={form.email} onChange={e=>update('email',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="email"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">House number, street and area<input required value={form.address1} onChange={e=>update('address1',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line1"/></label>
+              <label className="text-xs font-semibold text-[#555] sm:col-span-2">Landmark (optional)<input value={form.address2} onChange={e=>update('address2',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-line2"/></label>
+              <label className="text-xs font-semibold text-[#555]">City<input required value={form.city} onChange={e=>update('city',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level2"/></label>
+              <label className="text-xs font-semibold text-[#555]">State<input required value={form.state} onChange={e=>update('state',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level1"/></label>
+              <label className="text-xs font-semibold text-[#555]">PIN code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.pincode} onChange={e=>update('pincode',e.target.value.replace(/\D/g,'').slice(0,6))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="postal-code"/></label>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-bold"><CreditCard size={17} className="text-[#315b4c]"/> Payment method</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" onClick={()=>setPaymentMethod('cod')} aria-pressed={paymentMethod==='cod'} className={'rounded-xl border p-4 text-left '+(paymentMethod==='cod'?'border-[#315b4c] bg-[#edf4f0]':'border-[#ddd]')}>
+                <span className="flex items-center justify-between text-sm font-bold">Cash on delivery {paymentMethod==='cod'&&<CheckCircle2 size={17}/>}</span><strong className="mt-2 block text-xl">{formatPrice(codTotal)}</strong><small className="mt-1 block text-[10px] text-[#666]">10% STYLORA service margin</small>
+              </button>
+              <button type="button" disabled={!onlinePaymentsEnabled} onClick={()=>setPaymentMethod('online')} aria-pressed={paymentMethod==='online'} className={'rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 '+(paymentMethod==='online'?'border-[#315b4c] bg-[#edf4f0]':'border-[#ddd]')}>
+                <span className="flex items-center justify-between text-sm font-bold">Online payment {paymentMethod==='online'&&<CheckCircle2 size={17}/>}</span><strong className="mt-2 block text-xl">{formatPrice(onlineTotal)}</strong><small className="mt-1 block text-[10px] text-[#666]">{onlinePaymentsEnabled?'7% service margin':'Online payment setup pending'}</small>
+              </button>
+            </div>
+            {!onlinePaymentsEnabled&&<p className="mt-3 text-[11px] leading-5 text-[#777]">Online checkout is temporarily unavailable until STYLORA completes its payment-provider setup. COD can still be selected.</p>}
+          </section>
+          {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
+          {notice&&<p role="status" className="rounded-lg bg-[#edf4f0] p-3 text-xs text-[#315b4c]">{notice}</p>}
+        </div>
+
+        <aside className="h-fit rounded-xl border border-[#e8e8e8] bg-[#fafbfa] p-5 lg:sticky lg:top-24">
+          <h2 className="text-lg font-bold">Your order</h2>
+          <div className="mt-4 space-y-3">{items.map(({product,quantity})=><div key={product.id} className="flex items-start justify-between gap-3 text-xs"><span className="min-w-0">{product.name} × {quantity}</span><strong className="shrink-0">{formatPrice((paymentMethod==='cod'?product.codPrice:product.onlinePrice)*quantity)}</strong></div>)}</div>
+          <div className="mt-4 flex justify-between border-t border-[#e4e4e4] pt-4 text-sm"><span className="font-semibold">Total payable</span><strong className="text-xl">{formatPrice(total)}</strong></div>
+          <p className="mt-2 text-[10px] leading-5 text-[#777]">Delivery fee, if any, is confirmed by the admin before fulfilment. The admin will verify the supplier's current price and availability before buying.</p>
+          <button type="submit" disabled={busy||!items.length|| (paymentMethod==='online'&&!onlinePaymentsEnabled)} className="btn-primary mt-5 w-full disabled:opacity-50">{busy?'Please wait…':paymentMethod==='cod'?'Place COD order':'Continue to payment'} <Truck size={15}/></button>
+          <Link to="/orders" className="mt-3 block text-center text-xs font-semibold text-[#315b4c]">View my orders</Link>
+        </aside>
+      </form>
+      )}
+    </section>
+  );
+}
