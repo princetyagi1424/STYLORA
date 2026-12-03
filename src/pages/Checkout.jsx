@@ -69,9 +69,7 @@ export default function Checkout() {
     try {
       if (!user) { navigate('/account?next=/checkout'); return; }
       if (!items.length) { setError('Your cart is empty. Add a product before checkout.'); return; }
-      if (!supabase) throw new Error('The STYLORA checkout service is not configured.');
-      const data = await invokeCommerce(
-        body: {
+      const data = await invokeCommerce({
           action: 'place_order',
           paymentMethod,
           items: items.map(({id,quantity}) => ({id,quantity})),
@@ -81,8 +79,7 @@ export default function Checkout() {
             address1: [form.address1, form.street].map((part) => part.trim()).filter(Boolean).join(', '),
             address2: form.address2,
           },
-        },
-      );
+      });
       if (data?.error) throw new Error(data.error);
       if (!data?.order?.order_number) throw new Error('The order service did not return a valid order confirmation. Please retry.');
 
@@ -107,9 +104,7 @@ export default function Checkout() {
         theme: { color: '#315b4c' },
         handler: async (response) => {
           try {
-            const verified = await invokeCommerce(
-              body: { action: 'verify_payment', orderId: data.order.id, ...response },
-            );
+            const verified = await invokeCommerce({ action: 'verify_payment', orderId: data.order.id, ...response });
             if (!verified?.ok) throw new Error(verified?.error || 'Payment verification failed.');
             if (isCartCheckout) clearCart();
             else items.forEach((item) => removeFromCart(item.id));
