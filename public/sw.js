@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stylora-shell-v2';
+const CACHE_NAME = 'stylora-shell-v3';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/stylora-icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -8,6 +8,18 @@ self.addEventListener('install', (event) => {
       const response = await fetch(url, { cache: 'reload' });
       if (response.ok) await cache.put(url, response);
     }));
+    try {
+      const manifestResponse = await fetch('/.vite/manifest.json', { cache: 'reload' });
+      if (manifestResponse.ok) {
+        const manifest = await manifestResponse.json();
+        const assets = [...new Set(Object.values(manifest).flatMap((entry) => [entry.file, ...(entry.css || []), ...(entry.assets || [])]).filter(Boolean))];
+        await Promise.allSettled(assets.map(async (asset) => {
+          const url = '/' + asset.replace(/^\\//, '');
+          const response = await fetch(url, { cache: 'reload' });
+          if (response.ok) await cache.put(url, response);
+        }));
+      }
+    } catch { /* Keep the app shell installable if asset pre-caching is unavailable. */ }
     await self.skipWaiting();
   })());
 });
