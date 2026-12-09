@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Star, ShoppingCart, Scale, ImageOff, Zap } from 'lucide-react';
+import { Heart, Star, ShoppingCart, Scale, ImageOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
@@ -16,33 +16,23 @@ export default function ProductCard({ product }) {
   }
   const saved = wishlist.includes(product.id);
   const compared = compare.includes(product.id);
-  return (
-    <article className="group min-w-0 overflow-hidden rounded-xl border border-[#e8e8e8] bg-white transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="product-photo relative aspect-[4/4.6] overflow-hidden bg-[#f3f4f2]">
-        <Link to={'/product/' + product.id} aria-label={'View ' + product.name} className="block h-full w-full">
-          {!imageFailed && product.image ? <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain" onError={() => setImageFailed(true)}/> :
-            <div className="grid h-full place-items-center px-3 text-center text-[#7a807b]"><span><ImageOff size={25} className="mx-auto"/><small className="mt-2 block text-[10px]">Product photo unavailable</small></span></div>}
-        </Link>
-        <span className="absolute left-2 top-2 rounded bg-white/95 px-2 py-1 text-[10px] font-bold text-[#315b4c]">STYLORA</span>
-        <div className="absolute right-2 top-2 flex flex-col gap-1.5">
-          <button onClick={() => toggleWishlist(product.id)} aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'} aria-pressed={saved} className="grid h-9 w-9 place-items-center rounded-full border border-[#e8e8e8] bg-white/95 shadow-sm"><Heart size={17} fill={saved ? '#315b4c' : 'none'} color={saved ? '#315b4c' : '#333'}/></button>
-          <button onClick={() => toggleCompare(product.id)} aria-label={compared ? 'Remove from comparison' : 'Compare product'} aria-pressed={compared} className={'grid h-9 w-9 place-items-center rounded-full border shadow-sm ' + (compared ? 'border-[#315b4c] bg-[#edf4f0]' : 'border-[#e8e8e8] bg-white/95')}><Scale size={16} color={compared ? '#315b4c' : '#333'}/></button>
-        </div>
+  return <article className="group min-w-0 overflow-hidden rounded-xl border border-[#e8ede9] bg-white transition hover:border-[#c5d6ca] hover:shadow-[0_8px_24px_rgba(26,54,36,.08)]">
+    <div className="product-photo relative aspect-[.82] overflow-hidden bg-[#f5f7f5] sm:aspect-[.88]">
+      <Link to={'/product/'+product.id} aria-label={'View '+product.name} className="block h-full w-full">
+        {!imageFailed&&product.image?<img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.025]" onError={()=>setImageFailed(true)}/>:<div className="grid h-full place-items-center px-3 text-center text-[#7a807b]"><span><ImageOff size={23} className="mx-auto"/><small className="mt-2 block text-[10px]">Photo unavailable</small></span></div>}
+      </Link>
+      <button onClick={()=>toggleWishlist(product.id)} aria-label={saved?'Remove from wishlist':'Save to wishlist'} aria-pressed={saved} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-[#e8ede9] bg-white/95 shadow-sm sm:h-9 sm:w-9"><Heart size={16} fill={saved?'#285b49':'none'} color={saved?'#285b49':'#344039'}/></button>
+      {product.rating&&<span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-[#364239] shadow-sm"><Star size={11} fill="#e3b341" color="#b0831f"/>{Number(product.rating).toFixed(1)}</span>}
+    </div>
+    <div className="p-2.5 sm:p-3">
+      <div className="flex items-center justify-between gap-2"><span className="truncate text-[10px] font-semibold text-[#778179]">{product.brand||product.category}</span><button onClick={()=>toggleCompare(product.id)} aria-label={compared?'Remove comparison':'Compare product'} aria-pressed={compared} className={'grid h-7 w-7 shrink-0 place-items-center rounded-full '+(compared?'bg-[#edf4ef] text-[#285b49]':'text-[#89928b] hover:bg-[#f2f5f2]')}><Scale size={14}/></button></div>
+      <Link to={'/product/'+product.id} className="mt-1 block min-h-[38px] line-clamp-2 text-[12px] font-semibold leading-[1.45] text-[#273029] hover:text-[#285b49] sm:text-[13px]">{product.name}</Link>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"><strong className="text-[16px] tracking-tight sm:text-lg">{formatPrice(product.onlinePrice??product.price)}</strong><span className="text-[9px] text-[#818a83]">Online</span></div>
+      <p className="mt-0.5 text-[10px] text-[#68716b]">COD {formatPrice(product.codPrice??product.price)}</p>
+      <div className="mt-2.5 grid grid-cols-[1fr_38px] gap-1.5 sm:grid-cols-2">
+        <button onClick={()=>addToCart(product.id)} className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[#d7e2d9] px-1.5 text-[10px] font-bold text-[#285b49] hover:bg-[#f3f7f4] sm:text-[11px]"><ShoppingCart size={13}/> <span className="hidden min-[380px]:inline">Add</span><span className="min-[380px]:hidden">Cart</span></button>
+        <button onClick={buyNow} disabled={authLoading} className="min-h-9 rounded-lg bg-[#285b49] px-2 text-[10px] font-bold text-white hover:bg-[#1e4839] disabled:opacity-60 sm:text-[11px]">Buy now</button>
       </div>
-      <div className="p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="truncate text-[10px] text-[#777]">{product.brand || product.category}</span>
-          {product.rating ? <span className="flex shrink-0 items-center gap-1 text-[11px] text-[#555]"><Star size={12} fill="#e3b341" color="#b0831f"/>{Number(product.rating).toFixed(1)}</span> : null}
-        </div>
-        <Link to={'/product/' + product.id} className="block min-h-[42px] text-[13px] font-semibold leading-5 text-[#252525] hover:text-[#315b4c]">{product.name}</Link>
-        <div className="mt-2 flex items-end justify-between gap-2"><strong className="text-lg">{formatPrice(product.onlinePrice ?? product.price)}</strong><span className="text-[10px] text-[#777]">Online</span></div>
-        <p className="mt-1 min-h-[28px] text-[10px] leading-4 text-[#777]">COD: {formatPrice(product.codPrice ?? product.price)}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={() => addToCart(product.id)} className="flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-[#315b4c] px-2 text-[11px] font-bold text-[#315b4c] hover:bg-[#edf4f0]"><ShoppingCart size={13}/> Add to cart</button>
-          <button onClick={buyNow} disabled={authLoading} className="flex min-h-10 items-center justify-center gap-1.5 rounded-md bg-[#315b4c] px-2 text-[11px] font-bold text-white hover:bg-[#25483b] disabled:opacity-60"><Zap size={13}/> Buy now</button>
-          <Link to={'/product/' + product.id} className="col-span-2 flex min-h-8 items-center justify-center rounded-md bg-[#f5f6f5] text-[10px] font-semibold text-[#555] hover:bg-[#edf4f0]">View product details</Link>
-        </div>
-      </div>
-    </article>
-  );
+    </div>
+  </article>;
 }
