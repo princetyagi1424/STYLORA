@@ -13,3 +13,12 @@ input,select,textarea{max-width:100%}input::placeholder,textarea::placeholder{co
 @media(hover:hover){.product-card-media img{transition:transform .4s ease}.product-card:hover .product-card-media img{transform:scale(1.045)}}
 @media(max-width:760px){.container-wide{width:calc(100% - 28px)}html{scroll-padding-top:90px}body{padding-bottom:84px;overflow-x:hidden}main{min-width:0}.fixed{max-width:100vw}.stylora-hero{border-radius:22px}.mobile-hero-art img{mix-blend-mode:multiply}}
 @media(max-width:420px){.container-wide{width:calc(100% - 22px)}.btn-primary,.btn-outline{min-height:43px}.category-tile{min-height:150px}.product-card{border-radius:16px}.product-card-media{border-radius:16px}}
+
+/* Shared customer-facing interaction polish */
+main{min-height:52vh}
+input:not([type=checkbox]):not([type=radio]),select,textarea{accent-color:#875d57}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{border-color:#b58f83!important;outline:none;box-shadow:0 0 0 3px #875d5718}
+button, a, input, select{touch-action:manipulation}
+button:disabled{opacity:.55}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:760px){main{padding-bottom:2px}.container-wide{max-width:100%}.product-card-media{background:#f2ece6}.product-card button{min-height:36px}.product-card a{-webkit-tap-highlight-color:transparent}}
