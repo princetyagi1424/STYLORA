@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Heart, Menu, Search, ShoppingBag, ShoppingCart, X, Scale, UserRound, PackageCheck, House, Grid2X2, Sparkles } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Heart, Menu, Search, ShoppingBag, ShoppingCart, X, Scale, UserRound, PackageCheck, House, Grid2X2, Sparkles, Download, Smartphone } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
@@ -15,11 +16,15 @@ const navItems=[
 export default function Navbar(){
   const [menuOpen,setMenuOpen]=useState(false);
   const [query,setQuery]=useState('');
+  const [installPrompt,setInstallPrompt]=useState(null);
+  const [isInstalled,setIsInstalled]=useState(false);
   const {wishlist,cartCount,compare}=useShop();
   const {user}=useAuth();
   const navigate=useNavigate();
   const location=useLocation();
   useEffect(()=>setMenuOpen(false),[location.pathname,location.search]);
+  useEffect(()=>{const installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;setIsInstalled(installed);const capture=e=>{e.preventDefault();setInstallPrompt(e)};const done=()=>{setIsInstalled(true);setInstallPrompt(null)};window.addEventListener('beforeinstallprompt',capture);window.addEventListener('appinstalled',done);return()=>{window.removeEventListener('beforeinstallprompt',capture);window.removeEventListener('appinstalled',done)}},[]);
+  async function installApp(){if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;setInstallPrompt(null);return;}window.alert('To install STYLORA, open your browser menu and choose “Add to Home screen” or “Install app”.')}
   useEffect(()=>{if(!menuOpen)return;const onKey=e=>{if(e.key==='Escape')setMenuOpen(false)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[menuOpen]);
   function search(e){e.preventDefault();if(query.trim()){navigate('/shop?q='+encodeURIComponent(query.trim()));setQuery('')}}
   const iconClass='relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#26342b] transition hover:bg-[#eff3ef]';
@@ -54,9 +59,9 @@ export default function Navbar(){
           {navItems.map(item=><NavLink key={item.label} to={item.to} className={({isActive})=>'relative shrink-0 py-1 text-[12px] font-bold transition hover:text-[#285640] '+(isActive?'text-[#285640]':'text-[#4f5a51')}>{item.label}</NavLink>)}
         </nav>
       </div>
-      {menuOpen&&<div className="fixed inset-0 z-50 bg-[#14251b]/45 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      {menuOpen&&createPortal(<div className="fixed inset-0 z-[100] bg-[#14251b]/45 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
         <button className="absolute inset-0 h-full w-full cursor-default" aria-label="Close menu" onClick={()=>setMenuOpen(false)}/>
-        <aside className="relative flex h-full w-[min(88%,380px)] flex-col bg-[#fbfcfa] p-5 shadow-2xl">
+        <aside className="relative flex h-[100dvh] w-[min(88%,380px)] flex-col overflow-y-auto bg-[#fbfcfa] p-5 shadow-2xl">
           <div className="flex items-center justify-between border-b border-[#e7ece7] pb-4"><Link to="/" className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#285640] text-white"><ShoppingBag size={17}/></span><strong className="text-lg tracking-tight">STYLORA</strong></Link><button onClick={()=>setMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-[#f0f3ef]" aria-label="Close menu"><X/></button></div>
           <p className="mb-2 mt-6 text-[10px] font-extrabold uppercase tracking-[.15em] text-[#859087]">Discover</p>
           <nav className="flex flex-col">{navItems.map(item=><Link key={item.label} to={item.to} className="border-b border-[#e7ece7] py-4 text-sm font-bold">{item.label}</Link>)}</nav>
@@ -65,10 +70,11 @@ export default function Navbar(){
             <Link to="/orders" className="rounded-xl border border-[#e1e7e1] bg-white p-3">My orders</Link><Link to={user?'/orders':'/account'} className="rounded-xl border border-[#e1e7e1] bg-white p-3">{user?'My account':'Sign in'}</Link>
             <Link to="/wishlist" className="rounded-xl border border-[#e1e7e1] bg-white p-3">Wishlist ({wishlist.length})</Link><Link to="/compare" className="rounded-xl border border-[#e1e7e1] bg-white p-3">Compare ({compare.length})</Link>
           </div>
-          <Link to="/stylist" className="btn-primary mt-4"><Sparkles size={15}/> Build an outfit</Link>
+          <button type="button" onClick={installApp} disabled={isInstalled} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#dce5dd] bg-white px-4 text-left text-xs font-bold text-[#263b2d] disabled:opacity-60"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#edf4ef] text-[#285640]"><Download size={17}/></span><span className="flex-1">{isInstalled?'STYLORA is installed':'Install STYLORA'}<small className="mt-0.5 block font-normal text-[#7a857d]">{isInstalled?'Open it from your home screen':'Add the app to your home screen'}</small></span><Smartphone size={17}/></button>
+          <Link to="/stylist" className="btn-primary mt-3"><Sparkles size={15}/> Build an outfit</Link>
           <p className="mt-auto pt-6 text-[11px] leading-5 text-[#8a938c]">Simple shopping. Clear prices. Order updates in one place.</p>
         </aside>
-      </div>}
+      </div>,document.body)}
     </header>
     <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e4e9e4] bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),7px)] pt-2 shadow-[0_-5px_22px_rgba(20,35,24,.08)] backdrop-blur sm:hidden" aria-label="Mobile bottom navigation">
       {[{to:'/',label:'Home',Icon:House},{to:'/shop',label:'Categories',Icon:Grid2X2},{to:'/wishlist',label:'Saved',Icon:Heart,count:wishlist.length},{to:'/cart',label:'Cart',Icon:ShoppingCart,count:cartCount},{to:user?'/orders':'/account',label:user?'Orders':'Account',Icon:user?PackageCheck:UserRound}].map(({to,label,Icon,count})=><Link key={label} to={to} className={'relative flex min-h-12 flex-col items-center justify-center gap-1 text-[9px] font-bold '+(location.pathname===to?'text-[#285640]':'text-[#7b857e')}><span className="relative"><Icon size={19}/>{count>0&&<i className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#285640] px-1 text-[8px] not-italic text-white">{count>9?'9+':count}</i>}</span>{label}</Link>)}
