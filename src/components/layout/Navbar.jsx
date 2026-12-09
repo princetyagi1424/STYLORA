@@ -76,7 +76,7 @@ export default function Navbar(){
         </aside>
       </div>,document.body)}
     </header>
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e4e9e4] bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),7px)] pt-2 shadow-[0_-5px_22px_rgba(20,35,24,.08)] backdrop-blur sm:hidden" aria-label="Mobile bottom navigation">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[#e4e9e4] bg-white px-1 pb-[max(env(safe-area-inset-bottom),7px)] pt-2 shadow-[0_-5px_22px_rgba(20,35,24,.08)] sm:hidden" aria-label="Mobile bottom navigation">
       {[{to:'/',label:'Home',Icon:House},{to:'/shop',label:'Categories',Icon:Grid2X2},{to:'/wishlist',label:'Saved',Icon:Heart,count:wishlist.length},{to:'/cart',label:'Cart',Icon:ShoppingCart,count:cartCount},{to:user?'/orders':'/account',label:user?'Orders':'Account',Icon:user?PackageCheck:UserRound}].map(({to,label,Icon,count})=><Link key={label} to={to} className={'relative flex min-h-12 flex-col items-center justify-center gap-1 text-[9px] font-bold '+(location.pathname===to?'text-[#285640]':'text-[#7b857e')}><span className="relative"><Icon size={19}/>{count>0&&<i className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#285640] px-1 text-[8px] not-italic text-white">{count>9?'9+':count}</i>}</span>{label}</Link>)}
     </nav>
   </>;
