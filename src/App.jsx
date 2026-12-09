@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 const Home = lazy(() => import('./pages/Home'));
@@ -30,8 +30,16 @@ function Toast() {
 
 function AppShell() {
   const { pathname } = useLocation();
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const online = () => setIsOnline(true);
+    const offline = () => setIsOnline(false);
+    window.addEventListener('online', online);
+    window.addEventListener('offline', offline);
+    return () => { window.removeEventListener('online', online); window.removeEventListener('offline', offline); };
+  }, []);
   const isAdmin = pathname.startsWith('/prince/admin') || pathname.startsWith('/admin');
-  return <><ScrollToTop/>{!isAdmin&&<Navbar/>}<main><Suspense fallback={<div className="grid min-h-[45vh] place-items-center"><div className="flex items-center gap-3 text-xs font-semibold text-[#88766d]"><span className="h-5 w-5 animate-spin rounded-full border-2 border-[#e6d9d0] border-t-[#875d57]"/>Loading STYLORA…</div></div>}><Routes>
+  return <><ScrollToTop/>{!isAdmin&&<Navbar/>}{!isAdmin&&!isOnline&&<div role="status" className="bg-[#493b36] px-4 py-2 text-center text-[11px] font-semibold text-white">You’re offline. Saved pages may open, but shopping and order updates need an internet connection.</div>}<main><Suspense fallback={<div className="grid min-h-[45vh] place-items-center"><div className="flex items-center gap-3 text-xs font-semibold text-[#88766d]"><span className="h-5 w-5 animate-spin rounded-full border-2 border-[#e6d9d0] border-t-[#875d57]"/>Loading STYLORA…</div></div>}><Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/discover" element={<Navigate to="/shop" replace/>}/>
     <Route path="/shop" element={<Shop/>}/>
