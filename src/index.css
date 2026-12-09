@@ -9,5 +9,5 @@
 input,select,textarea{max-width:100%}input::placeholder,textarea::placeholder{color:#929b95}.hide-scrollbar{scrollbar-width:none}.hide-scrollbar::-webkit-scrollbar{display:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 @media(hover:hover){.product-photo img{transition:transform .35s ease}.group:hover .product-photo img{transform:scale(1.035)}}
-@media(max-width:760px){.container-wide{width:calc(100% - 28px)}html{scroll-padding-top:90px}}
+@media(max-width:760px){.container-wide{width:calc(100% - 28px)}html{scroll-padding-top:90px}body{padding-bottom:72px}}
 @media(max-width:420px){.container-wide{width:calc(100% - 22px)}.btn-primary,.btn-outline{min-height:43px}.category-tile{min-height:150px}}
