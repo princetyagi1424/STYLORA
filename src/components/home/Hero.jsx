@@ -22,7 +22,8 @@ export default function Hero() {
           </form>
           <div className="mt-5 flex flex-wrap items-center gap-2"><span className="mr-1 text-[9px] font-extrabold uppercase tracking-[.15em] text-[#8c7b72]">Shop by budget</span>{[199,299,499,999].map(n=><Link key={n} to={'/shop?max='+n} className="rounded-full border border-[#e1d4cc] bg-[#fffaf5] px-3 py-1.5 text-[10px] font-bold text-[#5b4942] transition hover:border-[#875d57] hover:bg-white">Under ₹{n}</Link>)}</div>
         </div>
-        <div className="mobile-hero-art grid grid-cols-2 gap-2 px-5 pb-5 md:hidden">{feature?.image&&<div className="h-36 overflow-hidden rounded-2xl bg-[#e8dcd4]"><img src={feature.image} alt={feature.name} className="h-full w-full object-cover" loading="lazy"/></div>}{second?.image&&<div className="mt-5 h-36 overflow-hidden rounded-2xl bg-[#e8dcd4]"><img src={second.image} alt={second.name} className="h-full w-full object-cover" loading="lazy"/></div>}</div>\n        <div className="hero-art relative hidden h-full min-h-[500px] md:block">
+        <div className="mobile-hero-art grid grid-cols-2 gap-2 px-5 pb-5 md:hidden">{feature?.image&&<div className="h-36 overflow-hidden rounded-2xl bg-[#e8dcd4]"><img src={feature.image} alt={feature.name} className="h-full w-full object-cover" loading="lazy"/></div>}{second?.image&&<div className="mt-5 h-36 overflow-hidden rounded-2xl bg-[#e8dcd4]"><img src={second.image} alt={second.name} className="h-full w-full object-cover" loading="lazy"/></div>}</div>
+        <div className="hero-art relative hidden h-full min-h-[500px] md:block">
           <div className="absolute inset-y-7 right-8 w-[72%] overflow-hidden rounded-[48%_48%_8px_8px] bg-[#e7d9d0]">
             {feature?.image&&<img src={feature.image} alt={feature.name} className="h-full w-full object-cover" onError={e=>{e.currentTarget.style.display='none'}}/>}
           </div>
