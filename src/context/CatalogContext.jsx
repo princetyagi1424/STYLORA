@@ -8,33 +8,45 @@ export function CatalogProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [onlinePaymentsEnabled, setOnlinePaymentsEnabled] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ silent = false } = {}) => {
     if (!supabase) {
-      setError('Shopping service is not configured yet.');
+      setError('The catalogue service is temporarily unavailable. Please try again later.');
       setLoading(false);
-      return;
+      return false;
     }
-    setLoading(true);
-    const { data, error: functionError } = await supabase.functions.invoke('public-catalog', { body: {} });
-    if (functionError || !data?.products) {
-      setError(functionError?.message || data?.error || 'Could not load the product catalogue.');
+    if (!silent) setLoading(true);
+    try {
+      const { data, error: functionError } = await supabase.functions.invoke('public-catalog', { body: {} });
+      if (functionError) throw functionError;
+      if (!Array.isArray(data?.products)) throw new Error(data?.error || 'The catalogue returned an invalid response.');
+      const normalized = data.products.map((item) => ({
+        ...item,
+        onlinePrice: Number(item.onlinePrice ?? item.price),
+        codPrice: Number(item.codPrice ?? item.onlinePrice ?? item.price),
+        price: Number(item.onlinePrice ?? item.price),
+        rating: item.rating == null ? null : Number(item.rating),
+        reviews: item.reviews == null ? 0 : Number(item.reviews),
+      })).filter((item) => item.id && item.name && Number.isFinite(item.onlinePrice) && item.onlinePrice >= 0);
+      setProducts(normalized);
+      setOnlinePaymentsEnabled(Boolean(data.onlinePaymentsEnabled));
+      setLastUpdated(new Date().toISOString());
+      setError('');
+      return true;
+    } catch (cause) {
+      setError(cause?.message || 'Could not load the product catalogue.');
+      return false;
+    } finally {
       setLoading(false);
-      return;
     }
-    setOnlinePaymentsEnabled(Boolean(data.onlinePaymentsEnabled));
-    setProducts(data.products.map((item) => ({
-      ...item,
-      price: Number(item.onlinePrice),
-      codPrice: Number(item.codPrice),
-    })));
-    setError('');
-    setLoading(false);
   }, []);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const value = useMemo(() => ({ products, loading, error, refresh, onlinePaymentsEnabled }), [products, loading, error, refresh, onlinePaymentsEnabled]);
+  const value = useMemo(() => ({
+    products, loading, error, refresh, onlinePaymentsEnabled, lastUpdated,
+  }), [products, loading, error, refresh, onlinePaymentsEnabled, lastUpdated]);
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }
 
