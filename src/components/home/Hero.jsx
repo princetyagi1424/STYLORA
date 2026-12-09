@@ -1,25 +1,37 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { useCatalog } from '../../context/CatalogContext';
 
 export default function Hero() {
   const [query,setQuery]=useState('');
   const navigate=useNavigate();
+  const {products=[]}=useCatalog();
+  const feature=products.find(p=>p.image&&p.audience==='Women')||products.find(p=>p.image);
+  const second=products.find(p=>p.image&&p.audience==='Men')||products.find(p=>p.image&&p.id!==feature?.id);
   function submit(event){event.preventDefault();if(query.trim())navigate('/shop?q='+encodeURIComponent(query.trim()));}
-  return <section className="container-wide pt-4 sm:pt-7">
-    <div className="relative overflow-hidden rounded-2xl bg-[#f0f5f1] px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
-      <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border-[32px] border-white/45 sm:right-8 sm:top-[-130px] sm:h-[390px] sm:w-[390px]"/>
-      <div className="relative max-w-2xl">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.13em] text-[#285b49]">Smart picks for everyday life</span>
-        <h1 className="mt-4 max-w-xl text-[32px] font-extrabold leading-[1.08] tracking-[-.04em] text-[#202923] sm:text-5xl">Find more.<br className="hidden sm:block"/> Spend less.</h1>
-        <p className="mt-3 max-w-lg text-sm leading-6 text-[#5f6c63] sm:text-base">Fashion, bags, footwear and daily essentials — easy to browse, simple to compare.</p>
-        <form onSubmit={submit} className="mt-6 flex h-12 max-w-xl items-center gap-2 rounded-xl border border-[#e0e8e1] bg-white p-1.5 pl-3 shadow-sm sm:h-14">
-          <Search size={19} className="shrink-0 text-[#758078]"/><input value={query} onChange={e=>setQuery(e.target.value)} className="min-w-0 flex-1 bg-transparent text-xs outline-none sm:text-sm" placeholder="Search t-shirts, jeans, bags..." aria-label="Search products"/><button className="flex h-9 shrink-0 items-center gap-1 rounded-lg bg-[#285b49] px-3 text-xs font-bold text-white sm:h-10 sm:px-5 sm:text-sm">Search <ArrowRight size={14}/></button>
-        </form>
-        <div className="mt-4 flex flex-wrap items-center gap-2"><span className="mr-1 text-[11px] font-semibold text-[#647067]">Popular budgets</span>{[199,299,499,999].map(amount=><Link key={amount} to={'/shop?max='+amount} className="rounded-full border border-[#dce6de] bg-white/80 px-3 py-1.5 text-[11px] font-bold text-[#3d5144] hover:bg-white">Under ₹{amount}</Link>)}</div>
+  return <section className="container-wide pt-3 sm:pt-6">
+    <div className="relative isolate overflow-hidden rounded-[22px] bg-[#e9eee8]">
+      <div className="grid min-h-[440px] items-center md:grid-cols-[1.05fr_.95fr] md:min-h-[500px]">
+        <div className="relative z-10 px-5 py-8 sm:px-9 sm:py-12 lg:px-14">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#cbd8cd] bg-white/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-[#315b4c]"><Sparkles size={12}/> The everyday edit</div>
+          <h1 className="mt-5 max-w-[560px] text-[42px] font-black leading-[.99] tracking-[-.055em] text-[#1c2a22] sm:text-6xl lg:text-[68px]">Good finds.<br/><span className="font-serif font-medium italic tracking-[-.06em] text-[#547360]">Better prices.</span></h1>
+          <p className="mt-5 max-w-md text-[13px] leading-6 text-[#59685e] sm:text-[15px]">Discover everyday fashion, accessories and essentials. Compare clear prices and shop without the clutter.</p>
+          <form onSubmit={submit} className="mt-6 flex h-[52px] max-w-[470px] items-center gap-2 rounded-xl border border-[#d8e0d8] bg-white p-1.5 pl-4 shadow-[0_8px_24px_rgba(31,54,38,.06)]">
+            <Search size={18} className="shrink-0 text-[#738077]"/><input value={query} onChange={e=>setQuery(e.target.value)} className="min-w-0 flex-1 bg-transparent text-xs outline-none sm:text-sm" placeholder="What are you looking for?" aria-label="Search products"/><button className="flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#244b3b] px-4 text-xs font-bold text-white transition hover:bg-[#183b2d] sm:px-5">Search <ArrowRight size={14}/></button>
+          </form>
+          <div className="mt-5 flex flex-wrap gap-2"><span className="self-center pr-1 text-[10px] font-bold uppercase tracking-wider text-[#718075]">Shop by budget</span>{[199,299,499,999].map(amount=><Link key={amount} to={'/shop?max='+amount} className="rounded-full border border-[#cad7cc] bg-white/70 px-3 py-1.5 text-[10px] font-bold text-[#385644] transition hover:bg-white">Under ₹{amount}</Link>)}</div>
+        </div>
+        <div className="relative hidden h-full min-h-[500px] md:block">
+          <div className="absolute inset-y-0 right-0 w-[88%] overflow-hidden rounded-l-[48%] bg-[#d7e0d5]">
+            {feature?.image&&<img src={feature.image} alt={feature.name} className="h-full w-full object-cover object-center" onError={e=>{e.currentTarget.style.display='none'}}/>}
+          </div>
+          {second?.image&&<div className="absolute bottom-8 left-0 h-44 w-36 overflow-hidden rounded-2xl border-[6px] border-[#e9eee8] bg-white shadow-xl lg:h-52 lg:w-44"><img src={second.image} alt={second.name} className="h-full w-full object-cover" loading="lazy"/></div>}
+          <div className="absolute bottom-10 right-7 rounded-xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur"><p className="text-[9px] font-bold uppercase tracking-[.15em] text-[#718075]">A little less spend</p><p className="mt-1 text-sm font-extrabold text-[#244b3b]">A lot more style.</p></div>
+        </div>
       </div>
-      <div className="relative mt-7 grid grid-cols-3 gap-2 border-t border-[#dce6de] pt-4 sm:mt-8 sm:max-w-xl sm:gap-4">
-        {[['Clear prices','No hidden surprises'],['Easy discovery','Simple categories'],['Order updates','One account']].map(([a,b])=><div key={a}><p className="text-[11px] font-bold text-[#2c4937] sm:text-xs">{a}</p><p className="mt-1 text-[9px] leading-4 text-[#748077] sm:text-[11px]">{b}</p></div>)}
+      <div className="grid grid-cols-3 border-t border-[#d4ddd4] bg-white/45 px-4 py-3 sm:px-8">
+        {[['Curated picks','Made easy'],['Clear totals','Before checkout'],['Order updates','In one place']].map(([a,b])=><div key={a} className="border-r border-[#d4ddd4] px-2 last:border-0 sm:px-5"><p className="text-[10px] font-extrabold text-[#294b38] sm:text-xs">{a}</p><p className="mt-0.5 text-[9px] text-[#758077] sm:text-[10px]">{b}</p></div>)}
       </div>
     </div>
   </section>;
