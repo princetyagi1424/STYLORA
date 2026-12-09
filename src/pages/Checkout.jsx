@@ -101,7 +101,7 @@ export default function Checkout() {
         description: 'STYLORA order ' + data.order.order_number,
         order_id: data.razorpay.orderId,
         prefill: { name: form.name, email: form.email, contact: form.phone },
-        theme: { color: '#315b4c' },
+        theme: { color: '#875d57' },
         handler: async (response) => {
           try {
             const verified = await invokeCommerce({ action: 'verify_payment', orderId: data.order.id, ...response });
@@ -136,16 +136,16 @@ export default function Checkout() {
 
   return (
     <section className="container-wide py-7 sm:py-10">
-      <Link to="/cart" className="inline-flex items-center gap-2 text-xs font-semibold text-[#315b4c]"><ArrowLeft size={14}/> Back to cart</Link>
-      <p className="eyebrow mt-5 text-[#315b4c]">Secure order</p>
+      <Link to="/cart" className="inline-flex items-center gap-2 text-xs font-semibold text-[#875d57]"><ArrowLeft size={14}/> Back to cart</Link>
+      <p className="eyebrow mt-5 text-[#875d57]">Secure order</p>
       <h1 className="mt-2 text-3xl font-bold">Checkout</h1>
       <p className="mt-2 text-sm text-[#666]">Your order will be arranged by STYLORA. The supplier and product-source details stay with the admin team.</p>
 
-      {!items.length ? <div className="mt-8 rounded-xl border border-[#e8e8e8] p-8 text-center"><PackageCheck size={30} className="mx-auto text-[#315b4c]"/><h2 className="mt-3 font-bold">Your cart is empty</h2><Link to="/shop" className="btn-primary mt-4">Browse products</Link></div> : (
+      {!items.length ? <div className="mt-8 rounded-xl border border-[#e8e8e8] p-8 text-center"><PackageCheck size={30} className="mx-auto text-[#875d57]"/><h2 className="mt-3 font-bold">Your cart is empty</h2><Link to="/shop" className="btn-primary mt-4">Browse products</Link></div> : (
       <form onSubmit={submit} className="mt-7 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-5">
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold"><MapPin size={17} className="text-[#315b4c]"/> Delivery details</h2>
+            <h2 className="flex items-center gap-2 text-base font-bold"><MapPin size={17} className="text-[#875d57]"/> Delivery details</h2>
             <p className="mt-1 text-xs leading-5 text-[#777]">Please enter a complete Indian delivery address. Your Google account email is used for order updates.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#555]">Full name<input required value={form.name} onChange={e=>update('name',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="name"/></label>
@@ -161,19 +161,19 @@ export default function Checkout() {
           </section>
 
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-bold"><CreditCard size={17} className="text-[#315b4c]"/> Payment method</h2>
+            <h2 className="flex items-center gap-2 text-base font-bold"><CreditCard size={17} className="text-[#875d57]"/> Payment method</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <button type="button" onClick={()=>setPaymentMethod('cod')} aria-pressed={paymentMethod==='cod'} className={'rounded-xl border p-4 text-left '+(paymentMethod==='cod'?'border-[#315b4c] bg-[#edf4f0]':'border-[#ddd]')}>
+              <button type="button" onClick={()=>setPaymentMethod('cod')} aria-pressed={paymentMethod==='cod'} className={'rounded-xl border p-4 text-left '+(paymentMethod==='cod'?'border-[#875d57] bg-[#f4eae5]':'border-[#ddd]')}>
                 <span className="flex items-center justify-between text-sm font-bold">Cash on delivery {paymentMethod==='cod'&&<CheckCircle2 size={17}/>}</span><strong className="mt-2 block text-xl">{formatPrice(codTotal)}</strong><small className="mt-1 block text-[10px] text-[#666]">10% STYLORA service margin</small>
               </button>
-              <button type="button" disabled={!onlinePaymentsEnabled} onClick={()=>setPaymentMethod('online')} aria-pressed={paymentMethod==='online'} className={'rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 '+(paymentMethod==='online'?'border-[#315b4c] bg-[#edf4f0]':'border-[#ddd]')}>
+              <button type="button" disabled={!onlinePaymentsEnabled} onClick={()=>setPaymentMethod('online')} aria-pressed={paymentMethod==='online'} className={'rounded-xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 '+(paymentMethod==='online'?'border-[#875d57] bg-[#f4eae5]':'border-[#ddd]')}>
                 <span className="flex items-center justify-between text-sm font-bold">Online payment {paymentMethod==='online'&&<CheckCircle2 size={17}/>}</span><strong className="mt-2 block text-xl">{formatPrice(onlineTotal)}</strong><small className="mt-1 block text-[10px] text-[#666]">{onlinePaymentsEnabled?'7% service margin':'Online payment setup pending'}</small>
               </button>
             </div>
             {!onlinePaymentsEnabled&&<p className="mt-3 text-[11px] leading-5 text-[#777]">Online checkout is temporarily unavailable until STYLORA completes its payment-provider setup. COD can still be selected.</p>}
           </section>
           {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
-          {notice&&<p role="status" className="rounded-lg bg-[#edf4f0] p-3 text-xs text-[#315b4c]">{notice}</p>}
+          {notice&&<p role="status" className="rounded-lg bg-[#f4eae5] p-3 text-xs text-[#875d57]">{notice}</p>}
         </div>
 
         <aside className="h-fit rounded-xl border border-[#e8e8e8] bg-[#fafbfa] p-5 lg:sticky lg:top-24">
@@ -182,7 +182,7 @@ export default function Checkout() {
           <div className="mt-4 flex justify-between border-t border-[#e4e4e4] pt-4 text-sm"><span className="font-semibold">Total payable</span><strong className="text-xl">{formatPrice(total)}</strong></div>
           <p className="mt-2 text-[10px] leading-5 text-[#777]">Delivery fee, if any, is confirmed by the admin before fulfilment. The admin will verify the supplier's current price and availability before buying.</p>
           <button type="submit" disabled={busy||!items.length|| (paymentMethod==='online'&&!onlinePaymentsEnabled)} className="btn-primary mt-5 w-full disabled:opacity-50">{busy?'Please wait…':paymentMethod==='cod'?'Place COD order':'Continue to payment'} <Truck size={15}/></button>
-          <Link to="/orders" className="mt-3 block text-center text-xs font-semibold text-[#315b4c]">View my orders</Link>
+          <Link to="/orders" className="mt-3 block text-center text-xs font-semibold text-[#875d57]">View my orders</Link>
         </aside>
       </form>
       )}
