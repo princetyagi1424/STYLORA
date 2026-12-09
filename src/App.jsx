@@ -1,20 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
-import Home from './pages/Home';
-import Shop from './pages/Shop';
-import Wishlist from './pages/Wishlist';
-import ProductDetails from './pages/ProductDetails';
-import Deals from './pages/Deals';
-import InfoPages from './pages/InfoPages';
-import StyleWizard from './components/assistant/StyleWizard';
-import Cart from './pages/Cart';
-import Compare from './pages/Compare';
-import AuthPage from './pages/AuthPage';
-import Checkout from './pages/Checkout';
-import MyOrders from './pages/MyOrders';
-import AdminPortal from './pages/AdminPortal';
+const Home = lazy(() => import('./pages/Home'));
+const Shop = lazy(() => import('./pages/Shop'));
+const Wishlist = lazy(() => import('./pages/Wishlist'));
+const ProductDetails = lazy(() => import('./pages/ProductDetails'));
+const Deals = lazy(() => import('./pages/Deals'));
+const InfoPages = lazy(() => import('./pages/InfoPages'));
+const StyleWizard = lazy(() => import('./components/assistant/StyleWizard'));
+const Cart = lazy(() => import('./pages/Cart'));
+const Compare = lazy(() => import('./pages/Compare'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const MyOrders = lazy(() => import('./pages/MyOrders'));
+const AdminPortal = lazy(() => import('./pages/AdminPortal'));
 import { useShop } from './context/ShopContext';
 
 function ScrollToTop() {
@@ -31,7 +31,7 @@ function Toast() {
 function AppShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/prince/admin') || pathname.startsWith('/admin');
-  return <><ScrollToTop/>{!isAdmin&&<Navbar/>}<main><Routes>
+  return <><ScrollToTop/>{!isAdmin&&<Navbar/>}<main><Suspense fallback={<div className="grid min-h-[45vh] place-items-center"><div className="flex items-center gap-3 text-xs font-semibold text-[#88766d]"><span className="h-5 w-5 animate-spin rounded-full border-2 border-[#e6d9d0] border-t-[#875d57]"/>Loading STYLORA…</div></div>}><Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/discover" element={<Navigate to="/shop" replace/>}/>
     <Route path="/shop" element={<Shop/>}/>
@@ -53,7 +53,7 @@ function AppShell() {
     <Route path="/terms" element={<InfoPages/>}/>
     <Route path="/contact" element={<InfoPages/>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Routes></main>{!isAdmin&&<Footer/>}{!isAdmin&&<Toast/>}</>;
+  </Routes></Suspense></main>{!isAdmin&&<Footer/>}{!isAdmin&&<Toast/>}</>;
 }
 
 export default function App() {
