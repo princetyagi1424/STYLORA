@@ -30,13 +30,13 @@ export default function Navbar(){
   const iconClass='relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#26342b] transition hover:bg-[#eff3ef]';
   return <>
     <div className="hidden bg-[#203f30] text-center py-2 text-[10px] font-semibold tracking-[.08em] text-white sm:block">THE EVERYDAY EDIT · GOOD FINDS, BETTER PRICES <span className="mx-2 text-white/40">|</span><Link to="/deals" className="underline underline-offset-2">Explore picks under ₹500</Link></div>
-    <header className="sticky top-0 z-40 border-b border-[#e9ede8] bg-white/95 shadow-[0_3px_18px_rgba(26,43,30,.045)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#e9ede8] bg-[#fbf8f4] shadow-[0_3px_18px_rgba(45,34,28,.045)]">
       <div className="container-wide">
         <div className="flex min-h-[66px] items-center justify-between gap-3 sm:min-h-[78px]">
           <div className="flex min-w-0 items-center gap-2">
             <button className="grid h-10 w-9 shrink-0 place-items-center rounded-lg hover:bg-[#f3f6f3] lg:hidden" onClick={()=>setMenuOpen(true)} aria-label="Open navigation"><Menu size={21}/></button>
             <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="STYLORA home">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#285640] text-white sm:h-11 sm:w-11"><ShoppingBag size={20}/></span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#292321] text-white sm:h-11 sm:w-11"><ShoppingBag size={20}/></span>
               <span><strong className="block text-[21px] leading-5 tracking-[-.045em] sm:text-[25px]">STYLORA</strong><small className="text-[8px] font-semibold tracking-[.13em] text-[#7b857e] sm:text-[9px]">SHOP SMART. SPEND LESS.</small></span>
             </Link>
           </div>
@@ -61,7 +61,7 @@ export default function Navbar(){
       </div>
       {menuOpen&&createPortal(<div className="fixed inset-0 z-[100] bg-[#14251b]/45 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
         <button className="absolute inset-0 h-full w-full cursor-default" aria-label="Close menu" onClick={()=>setMenuOpen(false)}/>
-        <aside className="relative flex h-[100dvh] w-[min(88%,380px)] flex-col overflow-y-auto bg-[#fbfcfa] p-5 shadow-2xl">
+        <aside className="relative flex h-[100dvh] w-full flex-col overflow-y-auto bg-[#f8f4ef] p-5 shadow-2xl">
           <div className="flex items-center justify-between border-b border-[#e7ece7] pb-4"><Link to="/" className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-lg bg-[#285640] text-white"><ShoppingBag size={17}/></span><strong className="text-lg tracking-tight">STYLORA</strong></Link><button onClick={()=>setMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-[#f0f3ef]" aria-label="Close menu"><X/></button></div>
           <p className="mb-2 mt-6 text-[10px] font-extrabold uppercase tracking-[.15em] text-[#859087]">Discover</p>
           <nav className="flex flex-col">{navItems.map(item=><Link key={item.label} to={item.to} className="border-b border-[#e7ece7] py-4 text-sm font-bold">{item.label}</Link>)}</nav>
