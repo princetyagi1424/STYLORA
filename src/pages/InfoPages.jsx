@@ -32,6 +32,6 @@ const pages = {
 export default function InfoPages() {
   const { pathname } = useLocation();
   const page = pages[pathname];
-  if (!page) return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Page not found.</h1><Link to="/" className="mt-4 inline-block text-[#315b4c] underline">Back to home</Link></section>;
-  return <section className="container-wide min-h-[55vh] py-10 sm:py-16"><div className="mx-auto max-w-3xl"><p className="eyebrow text-[#315b4c]">{page[0]}</p><h1 className="mt-2 text-3xl font-bold sm:text-4xl">{page[1]}</h1><div className="mt-6 space-y-4 text-sm leading-7 text-[#555]">{page[2].map((paragraph)=><p key={paragraph}>{paragraph}</p>)}</div></div></section>;
+  if (!page) return <section className="container-wide py-20 text-center"><h1 className="text-2xl font-bold">Page not found.</h1><Link to="/" className="mt-4 inline-block text-[#875d57] underline">Back to home</Link></section>;
+  return <section className="container-wide min-h-[55vh] py-10 sm:py-16"><div className="mx-auto max-w-3xl"><p className="eyebrow text-[#875d57]">{page[0]}</p><h1 className="mt-2 text-3xl font-bold sm:text-4xl">{page[1]}</h1><div className="mt-6 space-y-4 text-sm leading-7 text-[#555]">{page[2].map((paragraph)=><p key={paragraph}>{paragraph}</p>)}</div></div></section>;
 }
