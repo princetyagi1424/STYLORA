@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/common/ProductCard';
 
-const categories=['All','Tops','Bottoms','Bags','Footwear','Backpacks','Home & Kitchen'];
+const categories=['All','Tops','Bottoms','Bags','Footwear','Backpacks','Stationery','Desk Accessories','Accessories','Home & Kitchen'];
 const budgets=[199,299,499,999,2000];
 
 export default function Shop(){
