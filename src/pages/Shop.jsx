@@ -1,80 +1,60 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/common/ProductCard';
 
-const categories = ['All', 'Tops', 'Bottoms', 'Bags', 'Footwear', 'Backpacks', 'Home & Kitchen'];
-const budgets = [199, 299, 499, 999, 2000];
+const categories=['All','Tops','Bottoms','Bags','Footwear','Backpacks','Home & Kitchen'];
+const budgets=[199,299,499,999,2000];
 
-export default function Shop() {
-  const [params, setParams] = useSearchParams();
-  const { products, loading, error } = useCatalog();
-  const [category, setCategory] = useState(params.get('category') || 'All');
-  const [audience, setAudience] = useState(params.get('audience') || 'All');
-  const [maxPrice, setMaxPrice] = useState(Number(params.get('max')) || 10000);
-  const [minRating, setMinRating] = useState('All');
-  const [sort, setSort] = useState('price-low');
-  const [searchValue, setSearchValue] = useState(params.get('q') || '');
-  const [visibleCount, setVisibleCount] = useState(24);
-  const query = params.get('q') || '';
-
-  useEffect(() => {
-    setCategory(params.get('category') || 'All');
-    setAudience(params.get('audience') || 'All');
-    setMaxPrice(Number(params.get('max')) || 10000);
-    setSearchValue(params.get('q') || '');
-    setVisibleCount(24);
-  }, [params]);
-
-  const filtered = useMemo(() => {
-    const term = query.toLowerCase().trim();
-    const list = products.filter((product) => {
-      const searchable = [product.name, product.brand, product.category, product.color, product.audience].join(' ').toLowerCase();
-      const audienceMatch = audience === 'All' || product.audience === audience || product.audience === 'Unisex';
-      const ratingMatch = minRating === 'All' || (product.rating && product.rating >= Number(minRating));
-      return (category === 'All' || product.category === category) && audienceMatch
-        && product.onlinePrice <= maxPrice && ratingMatch && (!term || searchable.includes(term));
+export default function Shop(){
+  const [params,setParams]=useSearchParams();
+  const {products,loading,error}=useCatalog();
+  const [category,setCategory]=useState(params.get('category')||'All');
+  const [audience,setAudience]=useState(params.get('audience')||'All');
+  const [maxPrice,setMaxPrice]=useState(Number(params.get('max'))||10000);
+  const [minRating,setMinRating]=useState('All');
+  const [sort,setSort]=useState('price-low');
+  const [searchValue,setSearchValue]=useState(params.get('q')||'');
+  const [visibleCount,setVisibleCount]=useState(24);
+  const query=params.get('q')||'';
+  useEffect(()=>{setCategory(params.get('category')||'All');setAudience(params.get('audience')||'All');setMaxPrice(Number(params.get('max'))||10000);setSearchValue(params.get('q')||'');setVisibleCount(24);},[params]);
+  const filtered=useMemo(()=>{
+    const term=query.toLowerCase().trim();
+    const list=products.filter(product=>{
+      const searchable=[product.name,product.brand,product.category,product.color,product.audience].join(' ').toLowerCase();
+      const audienceMatch=audience==='All'||product.audience===audience||product.audience==='Unisex';
+      const ratingMatch=minRating==='All'||(product.rating&&product.rating>=Number(minRating));
+      return(category==='All'||product.category===category)&&audienceMatch&&product.onlinePrice<=maxPrice&&ratingMatch&&(!term||searchable.includes(term));
     });
-    return list.sort((a,b) => sort === 'price-high' ? b.onlinePrice - a.onlinePrice : sort === 'rating' ? (b.rating || 0) - (a.rating || 0) : a.onlinePrice - b.onlinePrice);
-  }, [products, category, audience, maxPrice, minRating, sort, query]);
-
-  function setFilter(setter, value) { setter(value); setVisibleCount(24); }
-  function submitSearch(event) {
-    event.preventDefault();
-    const next = {};
-    if (searchValue.trim()) next.q = searchValue.trim();
-    if (category !== 'All') next.category = category;
-    if (audience !== 'All') next.audience = audience;
-    if (maxPrice !== 10000) next.max = String(maxPrice);
-    setParams(next);
-    setVisibleCount(24);
-  }
-  function reset() {
-    setCategory('All'); setAudience('All'); setMaxPrice(10000); setMinRating('All'); setSort('price-low'); setSearchValue(''); setParams({}); setVisibleCount(24);
-  }
-
-  return (
-    <section className="container-wide py-7 sm:py-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="eyebrow text-[#315b4c]">STYLORA shopping</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Find what you need</h1><p className="mt-2 max-w-xl text-sm leading-6 text-[#666]">One simple catalogue, clear prices and a single place to follow your order.</p></div>
-        <form onSubmit={submitSearch} className="flex h-11 w-full max-w-md items-center gap-2 rounded-lg border border-[#dedede] bg-white px-3"><Search size={17} className="shrink-0 text-[#777]"/><input value={searchValue} onChange={(e)=>setSearchValue(e.target.value)} className="min-w-0 flex-1 text-sm outline-none" placeholder="Search product or brand..." aria-label="Search products"/><button className="text-xs font-bold text-[#315b4c]">Search</button></form>
+    return list.sort((a,b)=>sort==='price-high'?b.onlinePrice-a.onlinePrice:sort==='rating'?(b.rating||0)-(a.rating||0):a.onlinePrice-b.onlinePrice);
+  },[products,category,audience,maxPrice,minRating,sort,query]);
+  function setFilter(setter,value){setter(value);setVisibleCount(24);}
+  function submitSearch(event){event.preventDefault();const next={};if(searchValue.trim())next.q=searchValue.trim();if(category!=='All')next.category=category;if(audience!=='All')next.audience=audience;if(maxPrice!==10000)next.max=String(maxPrice);setParams(next);setVisibleCount(24);}
+  function reset(){setCategory('All');setAudience('All');setMaxPrice(10000);setMinRating('All');setSort('price-low');setSearchValue('');setParams({});setVisibleCount(24);}
+  const activeFilters=(category!=='All'?1:0)+(audience!=='All'?1:0)+(maxPrice!==10000?1:0)+(minRating!=='All'?1:0);
+  return <section className="container-wide py-5 sm:py-9">
+    <div className="mb-5 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div><p className="eyebrow">STYLORA catalogue</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Find your next favourite</h1><p className="mt-1 text-xs text-[#68716b] sm:text-sm">Browse products, compare prices and choose what works for you.</p></div>
+      <form onSubmit={submitSearch} className="flex h-11 w-full items-center gap-2 rounded-xl border border-[#e1e7e2] bg-[#f8faf8] px-3 sm:max-w-sm"><Search size={17} className="shrink-0 text-[#778179]"/><input value={searchValue} onChange={e=>setSearchValue(e.target.value)} className="min-w-0 flex-1 bg-transparent text-xs outline-none sm:text-sm" placeholder="Search products or brands" aria-label="Search products"/><button className="text-xs font-bold text-[#285b49]">Search</button></form>
+    </div>
+    <div className="hide-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">{categories.map(item=><button key={item} onClick={()=>setFilter(setCategory,item)} className={'shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-bold '+(category===item?'border-[#285b49] bg-[#edf4ef] text-[#285b49]':'border-[#e3e9e4] bg-white text-[#4e5a51]')}>{item}</button>)}</div>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <p className="text-xs text-[#68716b]"><strong className="text-[#202923]">{filtered.length}</strong> products {activeFilters>0&&<span>· {activeFilters} filters applied</span>}</p>
+      <div className="flex items-center gap-2">
+        <details className="group relative sm:hidden"><summary className="flex min-h-9 list-none cursor-pointer items-center gap-1.5 rounded-lg border border-[#dfe6e0] px-3 text-xs font-bold text-[#344239]"><SlidersHorizontal size={14}/> Filters {activeFilters>0&&<span className="rounded-full bg-[#285b49] px-1.5 text-[9px] text-white">{activeFilters}</span>}<ChevronDown size={13}/></summary><div className="absolute right-0 z-30 mt-2 w-[min(88vw,340px)] rounded-xl border border-[#e1e7e2] bg-white p-4 shadow-xl">
+          <div className="mb-3 flex items-center justify-between"><strong className="text-sm">Filters</strong><button onClick={reset} className="text-xs font-bold text-[#285b49]">Clear all</button></div>
+          <label className="mb-1 block text-[11px] font-bold text-[#68716b]">Shop for</label><select value={audience} onChange={e=>setFilter(setAudience,e.target.value)} className="mb-3 h-10 w-full rounded-lg border border-[#dfe6e0] bg-white px-3 text-xs"><option value="All">Everyone</option><option>Women</option><option>Men</option><option>Unisex</option><option>General</option></select>
+          <label className="mb-1 block text-[11px] font-bold text-[#68716b]">Maximum budget</label><select value={maxPrice} onChange={e=>setFilter(setMaxPrice,Number(e.target.value))} className="mb-3 h-10 w-full rounded-lg border border-[#dfe6e0] bg-white px-3 text-xs"><option value={10000}>Any price</option>{budgets.map(n=><option key={n} value={n}>Under ₹{n}</option>)}</select>
+          <label className="mb-1 block text-[11px] font-bold text-[#68716b]">Minimum rating</label><select value={minRating} onChange={e=>setFilter(setMinRating,e.target.value)} className="h-10 w-full rounded-lg border border-[#dfe6e0] bg-white px-3 text-xs"><option value="All">Any rating</option><option value="3">3 stars & above</option><option value="4">4 stars & above</option></select>
+        </div></details>
+        <label className="flex min-h-9 items-center gap-1.5 rounded-lg border border-[#dfe6e0] px-2.5 text-[11px] font-semibold text-[#566158] sm:text-xs">Sort <select aria-label="Sort products" value={sort} onChange={e=>setFilter(setSort,e.target.value)} className="max-w-[125px] bg-transparent font-bold text-[#26352a] outline-none sm:max-w-none"><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></label>
       </div>
-      <div className="mb-5 rounded-xl border border-[#e8e8e8] bg-white p-3 sm:p-4">
-        <div className="mb-3 flex items-center justify-between gap-2"><span className="inline-flex items-center gap-2 text-xs font-bold"><SlidersHorizontal size={15}/> Refine your search</span><button onClick={reset} className="inline-flex items-center gap-1 text-xs font-semibold text-[#315b4c]"><X size={13}/> Reset all</button></div>
-        <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold text-[#555]">Category</span>{categories.map((item)=><button key={item} onClick={()=>setFilter(setCategory,item)} className={'pill '+(category===item?'pill-active':'')}>{item}</button>)}</div>
-        <div className="mt-3 flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold text-[#555]">For</span>{['All','Women','Men','Unisex','General'].map((item)=><button key={item} onClick={()=>setFilter(setAudience,item)} className={'pill '+(audience===item?'pill-active':'')}>{item==='All'?'Everyone':item}</button>)}</div>
-        <div className="mt-3 flex flex-wrap items-center gap-2"><span className="mr-1 text-xs font-bold text-[#555]">Budget</span>{budgets.map((amount)=><button key={amount} onClick={()=>setFilter(setMaxPrice,amount)} className={'pill '+(maxPrice===amount?'pill-active':'')}>Under ₹{amount}</button>)}<button onClick={()=>setFilter(setMaxPrice,10000)} className={'pill '+(maxPrice===10000?'pill-active':'')}>Any price</button></div>
-      </div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#eee] pb-3">
-        <p className="text-sm"><strong>{filtered.length}</strong> products</p>
-        <div className="flex items-center gap-2 text-xs"><label htmlFor="min-rating">Rating:</label><select id="min-rating" value={minRating} onChange={(e)=>setFilter(setMinRating,e.target.value)} className="rounded-md border border-[#ddd] bg-white px-2 py-2"><option value="All">Any</option><option value="3">3+ stars</option><option value="4">4+ stars</option></select><label htmlFor="sort-products">Sort:</label><select id="sort-products" value={sort} onChange={(e)=>setFilter(setSort,e.target.value)} className="rounded-md border border-[#ddd] bg-white px-2 py-2"><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></div>
-      </div>
-      {loading ? <p className="py-12 text-center text-sm text-[#666]">Loading products…</p> : error ? <p className="py-12 text-center text-sm text-red-700">{error}</p> : filtered.length ? <>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{filtered.slice(0,visibleCount).map((product)=><ProductCard key={product.id} product={product}/>)}</div>
-        {visibleCount<filtered.length&&<div className="mt-8 text-center"><button onClick={()=>setVisibleCount((n)=>n+24)} className="btn-outline min-w-48">Load 24 more products</button></div>}
-      </> : <div className="rounded-xl border border-[#e8e8e8] px-5 py-12 text-center"><Search size={26} className="mx-auto text-[#777]"/><h2 className="mt-3 text-lg font-bold">No products found</h2><p className="mt-1 text-sm text-[#666]">Try a different search or reset the filters.</p><button onClick={reset} className="btn-primary mt-4">Reset filters</button></div>}
-      <p className="mt-7 text-[11px] leading-5 text-[#777]">Displayed prices include the STYLORA service margin. COD and online prices differ; your selected total is confirmed before placing the order.</p>
-    </section>
-  );
+    </div>
+    <div className="mb-4 hidden rounded-xl border border-[#e7ece8] bg-white p-3 sm:block">
+      <div className="flex flex-wrap items-center gap-2"><span className="mr-1 text-[11px] font-bold text-[#68716b]">Shop for</span>{['All','Women','Men','Unisex','General'].map(item=><button key={item} onClick={()=>setFilter(setAudience,item)} className={'pill '+(audience===item?'pill-active':'')}>{item==='All'?'Everyone':item}</button>)}<span className="ml-3 mr-1 text-[11px] font-bold text-[#68716b]">Budget</span>{budgets.map(n=><button key={n} onClick={()=>setFilter(setMaxPrice,n)} className={'pill '+(maxPrice===n?'pill-active':'')}>Under ₹{n}</button>)}<button onClick={()=>setFilter(setMaxPrice,10000)} className={'pill '+(maxPrice===10000?'pill-active':'')}>Any price</button><span className="ml-3 mr-1 text-[11px] font-bold text-[#68716b]">Rating</span><select value={minRating} onChange={e=>setFilter(setMinRating,e.target.value)} className="rounded-lg border border-[#dfe6e0] bg-white px-3 py-2 text-xs"><option value="All">Any</option><option value="3">3+ stars</option><option value="4">4+ stars</option></select>{activeFilters>0&&<button onClick={reset} className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[#285b49]"><X size={13}/> Clear filters</button>}</div>
+    </div>
+    {loading?<p className="py-12 text-center text-sm text-[#68716b]">Finding products…</p>:error?<p className="py-12 text-center text-sm text-red-700">{error}</p>:filtered.length?<><div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{filtered.slice(0,visibleCount).map(product=><ProductCard key={product.id} product={product}/>)}</div>{visibleCount<filtered.length&&<div className="mt-8 text-center"><button onClick={()=>setVisibleCount(n=>n+24)} className="btn-outline min-w-48">Load 24 more products</button></div>}</>:<div className="rounded-xl border border-dashed border-[#dce4dd] px-5 py-12 text-center"><Search size={27} className="mx-auto text-[#8b958d]"/><h2 className="mt-3 text-lg font-bold">No matching products</h2><p className="mt-1 text-xs text-[#68716b]">Try another keyword or remove a filter.</p><button onClick={reset} className="btn-primary mt-4">Clear filters</button></div>}
+    <p className="mt-7 text-[10px] leading-5 text-[#879088]">Prices and availability can change at the original store. Your selected STYLORA total is confirmed before order placement.</p>
+  </section>;
 }
