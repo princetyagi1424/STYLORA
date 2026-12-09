@@ -23,7 +23,7 @@ export default function MyOrders() {
   const [error, setError] = useState('');
   const [busyOrderId, setBusyOrderId] = useState('');
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ silent = false } = {}) => {
     if (!user) { setLoading(false); return; }
     const data = await invokeCommerce({ action: 'my_orders' });
     if (data?.error) {
@@ -57,7 +57,7 @@ export default function MyOrders() {
 
   return (
     <section className="container-wide min-h-[60vh] py-8 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow text-[#315b4c]">Your purchases</p><h1 className="mt-2 text-3xl font-bold">My Orders</h1><p className="mt-2 text-sm text-[#666]">Order updates refresh automatically while this page is open.</p></div><button onClick={refresh} className="btn-outline"><RefreshCw size={14}/> Refresh</button></div>
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow text-[#315b4c]">Your purchases</p><h1 className="mt-2 text-3xl font-bold">My Orders</h1><p className="mt-2 text-sm text-[#666]">Order updates refresh automatically while this page is open.</p></div><button onClick={()=>refresh()} disabled={loading} className="btn-outline"><RefreshCw size={14}/> Refresh</button></div>
       {params.get('placed')&&<p className="mt-5 rounded-xl bg-[#edf4f0] p-4 text-sm font-semibold text-[#315b4c]">Order {params.get('placed')} received. You can follow its updates below.</p>}
       {error&&<p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
       {loading?<p className="py-14 text-center text-sm text-[#666]">Loading your orders…</p>:orders.length?(
