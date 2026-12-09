@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/stylora-icon.svg') {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/.vite/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/stylora-icon.svg') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
@@ -62,4 +62,4 @@ self.addEventListener('fetch', (event) => {
       return response;
     })());
   }
-});
+}});
