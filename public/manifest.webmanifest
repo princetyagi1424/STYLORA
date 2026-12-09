@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "STYLORA — Your Style. Your Aura.",
+  "short_name": "STYLORA",
+  "description": "Discover everyday fashion, accessories and essentials.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8f5",
+  "theme_color": "#285640",
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/stylora-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
