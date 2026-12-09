@@ -25,32 +25,39 @@ export default function MyOrders() {
 
   const refresh = useCallback(async ({ silent = false } = {}) => {
     if (!user) { setLoading(false); return; }
-    const data = await invokeCommerce({ action: 'my_orders' });
-    if (data?.error) {
-      setError(data.error);
-      setLoading(false);
-      return;
+    if (!silent) setLoading(true);
+    try {
+      const data = await invokeCommerce({ action: 'my_orders' });
+      if (data?.error) throw new Error(data.error);
+      setOrders(Array.isArray(data.orders) ? data.orders : []);
+      setError('');
+    } catch (cause) {
+      setError(cause.message || 'Could not load your orders. Check your connection and retry.');
+    } finally {
+      if (!silent) setLoading(false);
     }
-    setOrders(data.orders || []);
-    setError('');
-    setLoading(false);
   }, [user]);
 
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => {
-    const id = window.setInterval(refresh, 20000);
+    if (!user) return undefined;
+    const id = window.setInterval(() => refresh({ silent: true }), 20000);
     return () => window.clearInterval(id);
-  }, [refresh]);
+  }, [refresh, user]);
 
   async function cancelOrder(order) {
     if (!window.confirm('Cancel order ' + order.order_number + '?')) return;
-    setBusyOrderId(order.id); setError('');
-    let data;
-    try { data = await invokeCommerce({ action: 'cancel_order', orderId: order.id }); }
-    catch (e) { setError(e.message || 'Could not cancel this order.'); }
-    if (data?.error) setError(data.error);
-    else await refresh();
-    setBusyOrderId('');
+    setBusyOrderId(order.id);
+    setError('');
+    try {
+      const data = await invokeCommerce({ action: 'cancel_order', orderId: order.id });
+      if (data?.error) throw new Error(data.error);
+      await refresh();
+    } catch (cause) {
+      setError(cause.message || 'Could not cancel this order.');
+    } finally {
+      setBusyOrderId('');
+    }
   }
 
   if (!user) return <section className="container-wide min-h-[55vh] py-16 text-center"><PackageCheck size={32} className="mx-auto text-[#875d57]"/><h1 className="mt-3 text-2xl font-bold">Sign in to view your orders</h1><Link to="/account?next=/orders" className="btn-primary mt-5">Sign in</Link></section>;
