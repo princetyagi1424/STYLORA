@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
         const manifest = await manifestResponse.json();
         const assets = [...new Set(Object.values(manifest).flatMap((entry) => [entry.file, ...(entry.css || []), ...(entry.assets || [])]).filter(Boolean))];
         await Promise.allSettled(assets.map(async (asset) => {
-          const url = '/' + asset.replace(/^\\//, '');
+          const url = asset.startsWith('/') ? asset : '/' + asset;
           const response = await fetch(url, { cache: 'reload' });
           if (response.ok) await cache.put(url, response);
         }));
