@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function ProductDetails() {
   const {id}=useParams();const navigate=useNavigate();
-  const {products,loading}=useCatalog();const {user,loading:authLoading}=useAuth();
+  const {products,loading,onlinePaymentsEnabled}=useCatalog();const {user,loading:authLoading}=useAuth();
   const product=products.find(item=>item.id===id);
   const {wishlist,compare,toggleWishlist,addToCart,beginCheckout,toggleCompare}=useShop();
   const [imageFailed,setImageFailed]=useState(false);
@@ -35,7 +35,7 @@ export default function ProductDetails() {
         <h1 className="mt-2 text-[26px] font-extrabold leading-[1.13] tracking-[-.035em] text-[#202820] sm:text-3xl lg:text-[36px]">{product.name}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-2">{product.rating?<span className="inline-flex items-center gap-1 rounded-md bg-[#f4eae5] px-2 py-1 text-xs font-extrabold text-[#875d57]"><Star size={13} fill="#d9a83d" color="#b0831f"/>{Number(product.rating).toFixed(1)}</span>:<span className="text-xs text-[#777]">Rating unavailable</span>}{product.reviews&&<span className="text-[11px] text-[#887b73]">{Number(product.reviews).toLocaleString('en-IN')} ratings</span>}<span className="h-1 w-1 rounded-full bg-[#bdc5bd]"/><span className="text-[11px] text-[#887b73]">Marketplace listing</span></div>
         <div className="mt-6 rounded-2xl border border-[#e5ebe5] bg-white p-4 shadow-[0_8px_28px_rgba(31,54,38,.045)] sm:p-5">
-          <div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.13em] text-[#758078]">Online payment</p><p className="mt-1 text-3xl font-black tracking-[-.04em]">{formatPrice(onlinePrice)}</p></div><span className="rounded-full bg-[#f4eae5] px-2.5 py-1 text-[9px] font-bold text-[#875d57]">Online total</span></div>
+          {onlinePaymentsEnabled&&<div className="flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.13em] text-[#758078]">Online payment</p><p className="mt-1 text-3xl font-black tracking-[-.04em]">{formatPrice(onlinePrice)}</p></div><span className="rounded-full bg-[#f4eae5] px-2.5 py-1 text-[9px] font-bold text-[#875d57]">Online total</span></div>}{!onlinePaymentsEnabled&&<p className="rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">Online payment is temporarily unavailable. Cash on delivery is currently the available payment method.</p>}
           <div className="my-4 border-t border-dashed border-[#e2e8e2]"/>
           <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.13em] text-[#758078]">Cash on delivery</p><p className="mt-1 text-xl font-extrabold">{formatPrice(codPrice)}</p></div><span className="text-[10px] text-[#758078]">Pay when delivered</span></div>
 
