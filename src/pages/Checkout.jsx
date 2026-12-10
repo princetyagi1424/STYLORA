@@ -29,6 +29,8 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
 
   const checkoutSource = isCartCheckout ? cart : (checkoutItems.length ? checkoutItems : cart);
   const items = useMemo(() => checkoutSource.map((entry) => ({
@@ -48,23 +50,29 @@ export default function Checkout() {
   }, [user]);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('stylora-address-book-v1') || '[]');
-      const preferred = Array.isArray(saved) ? saved[0] : null;
+    if (!user) return undefined;
+    let active = true;
+    invokeCommerce({ action: 'list_addresses' }).then((data) => {
+      if (!active) return;
+      const addresses = Array.isArray(data.addresses) ? data.addresses : [];
+      setSavedAddresses(addresses);
+      const preferred = addresses.find((address) => address.is_default) || addresses[0];
       if (!preferred) return;
+      setSelectedAddressId(preferred.id);
       setForm((current) => current.address1 ? current : ({
         ...current,
         name: current.name || preferred.name || '',
         phone: current.phone || preferred.phone || '',
-        address1: preferred.line1 || '',
-        street: preferred.line2 || '',
+        address1: preferred.address_line1 || '',
+        street: preferred.address_line2 || '',
         address2: preferred.landmark || '',
         city: preferred.city || '',
         state: preferred.state || '',
         pincode: preferred.pincode || '',
       }));
-    } catch { /* Ignore unavailable or malformed local address data. */ }
-  }, []);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user]);
   const onlineTotal = items.reduce((sum, item) => sum + Number(item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const codTotal = items.reduce((sum, item) => sum + Number(item.product.codPrice ?? item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const total = paymentMethod === 'cod' ? codTotal : onlineTotal;
@@ -166,6 +174,16 @@ export default function Checkout() {
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-base font-bold"><MapPin size={17} className="text-[#875d57]"/> Delivery details</h2>
             <p className="mt-1 text-xs leading-5 text-[#777]">Please enter a complete Indian delivery address. Your Google account email is used for order updates.</p>
+            {savedAddresses.length > 0 && <label className="mt-4 block text-xs font-semibold text-[#555]">Use a saved address
+              <select value={selectedAddressId} onChange={(event) => {
+                const selected = savedAddresses.find((address) => address.id === event.target.value);
+                setSelectedAddressId(event.target.value);
+                if (selected) setForm((current) => ({ ...current, name: selected.name, phone: selected.phone, address1: selected.address_line1, street: selected.address_line2 || '', address2: selected.landmark || '', city: selected.city, state: selected.state, pincode: selected.pincode }));
+              }} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm">
+                <option value="">Enter a new address</option>
+                {savedAddresses.map((address) => <option key={address.id} value={address.id}>{address.address_type} · {address.address_line1}, {address.city}{address.is_default ? ' · Default' : ''}</option>)}
+              </select>
+            </label>}
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-[#555]">Full name<input required value={form.name} onChange={e=>update('name',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="name"/></label>
               <label className="text-xs font-semibold text-[#555]">Mobile number<input required inputMode="numeric" pattern="[0-9]{10}" maxLength={10} value={form.phone} onChange={e=>update('phone',e.target.value.replace(/\D/g,'').slice(0,10))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="tel"/></label>
