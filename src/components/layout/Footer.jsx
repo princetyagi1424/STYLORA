@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
-    <footer className="mt-10 border-t border-[#e9dfd7] bg-[#f5efea]">
+    <footer className="mt-10 border-t border-[#ededed] bg-white">
       <div className="container-wide grid gap-7 py-8 sm:grid-cols-4">
         <div><Link to="/" className="text-lg font-bold tracking-tight">STYLORA</Link><p className="mt-2 max-w-xs text-xs leading-5 text-[#82766e]">One simple place to order your everyday products and follow your delivery updates.</p></div>
         <div><p className="text-sm font-bold">Shop</p><div className="mt-3 flex flex-col gap-2 text-xs text-[#665951]"><Link to="/shop">All products</Link><Link to="/shop?audience=Men">Men</Link><Link to="/shop?audience=Women">Women</Link><Link to="/shop?category=Footwear">Footwear</Link><Link to="/shop?category=Home%20%26%20Kitchen">Home & Kitchen</Link><Link to="/deals">Under ₹500</Link></div></div>
