@@ -8,7 +8,7 @@ const categories=[
   {name:'Bags',detail:'Carry it well',to:'/shop?category=Bags',match:p=>p.category==='Bags',tone:'#eee5db'},
   {name:'Footwear',detail:'Step out',to:'/shop?category=Footwear',match:p=>p.category==='Footwear',tone:'#e9e6df'},
   {name:'Campus',detail:'Study & commute',to:'/shop?category=Backpacks',match:p=>p.category==='Backpacks',tone:'#e9e2dc'},
-  {name:'Beauty',detail:'Little upgrades',to:'/shop?category=Beauty',match:p=>p.category==='Beauty',tone:'#f0e2e7'}
+  {name:'Accessories',detail:'Finishing touches',to:'/shop?category=Accessories',match:p=>p.category==='Accessories',tone:'#f0e2e7'}
 ];
 export default function CategoryTiles(){
   const {products=[]}=useCatalog();
