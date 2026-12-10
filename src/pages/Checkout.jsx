@@ -31,6 +31,7 @@ export default function Checkout() {
   const [notice, setNotice] = useState('');
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [saveAddress, setSaveAddress] = useState(false);
 
   const checkoutSource = isCartCheckout ? cart : (checkoutItems.length ? checkoutItems : cart);
   const items = useMemo(() => checkoutSource.map((entry) => ({
@@ -96,6 +97,9 @@ export default function Checkout() {
     try {
       if (!user) { navigate('/account?next=/checkout'); return; }
       if (!items.length) { setError('Your cart is empty. Add a product before checkout.'); return; }
+      if (saveAddress && !selectedAddressId) {
+        await invokeCommerce({ action: 'save_address', address: { name: form.name, phone: form.phone, address_line1: form.address1, address_line2: form.street, landmark: form.address2, city: form.city, state: form.state, pincode: form.pincode, address_type: 'Home', is_default: savedAddresses.length === 0 } });
+      }
       const data = await invokeCommerce({
           action: 'place_order',
           paymentMethod,
@@ -196,6 +200,8 @@ export default function Checkout() {
               <label className="text-xs font-semibold text-[#555]">State<input required value={form.state} onChange={e=>update('state',e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="address-level1"/></label>
               <label className="text-xs font-semibold text-[#555]">PIN code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={form.pincode} onChange={e=>update('pincode',e.target.value.replace(/\D/g,'').slice(0,6))} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] px-3 text-sm" autoComplete="postal-code"/></label>
             </div>
+            <label className="mt-4 flex items-center gap-2 text-xs text-[#555]"><input type="checkbox" checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} disabled={Boolean(selectedAddressId)}/> Save this address to my STYLORA account for next time</label>
+            <Link to="/addresses" className="mt-2 inline-block text-[11px] font-semibold text-[#2874c8]">Manage saved addresses</Link>
           </section>
 
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-4 sm:p-5">
