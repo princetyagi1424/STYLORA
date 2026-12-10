@@ -13,3 +13,14 @@ header{background:#fff!important}.product-card button{touch-action:manipulation}
 @media(max-width:760px){.container-wide{width:calc(100% - 24px)}html{scroll-padding-top:86px}body{padding-bottom:82px;overflow-x:hidden}main{min-width:0}.fixed{max-width:100vw}.product-card{border-radius:12px}.home-marketplace section{scroll-margin-top:90px}}
 @media(max-width:380px){.container-wide{width:calc(100% - 20px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* App-wide white commerce consistency */
+:root{--accent:#2874c8;--accent-dark:#1d5fa8;--accent-soft:#eaf3ff}
+:focus-visible{outline-color:#9cc7f5}
+input,select,textarea{accent-color:#2874c8}
+[class~="bg-[#f5efea]"],[class~="bg-[#f4eae5]"],[class~="bg-[#f4f5f0]"],[class~="bg-[#fbf8f4]"],[class~="bg-[#fafbfa]"]{background-color:#f7f7f7!important}
+[class~="border-[#e9dfd7]"],[class~="border-[#e5ebe5]"],[class~="border-[#e5ebe6]"]{border-color:#e8e8e8!important}
+[class~="text-[#875d57]"]{color:#2874c8!important}
+[class~="bg-[#875d57]"]{background-color:#2874c8!important}
+[class~="hover:bg-[#1e4839]"]:hover{background-color:#1d5fa8!important}
+footer{background:#fff!important;border-color:#ededed!important}
