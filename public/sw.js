@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stylora-shell-v3';
+const CACHE_NAME = 'stylora-shell-v4';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/stylora-icon.svg'];
 
 self.addEventListener('install', (event) => {
