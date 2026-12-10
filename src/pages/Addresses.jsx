@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Plus, Trash2, Check, Home, Briefcase } from 'lucide-react';
+import { ArrowLeft, MapPin, Plus, Trash2, Home, Briefcase } from 'lucide-react';
 
 const KEY='stylora-address-book-v1';
 const blank={name:'',phone:'',line1:'',line2:'',landmark:'',city:'',state:'',pincode:'',type:'Home'};
