@@ -46,6 +46,25 @@ export default function Checkout() {
       phone: current.phone || user.user_metadata?.phone || '',
     }));
   }, [user]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('stylora-address-book-v1') || '[]');
+      const preferred = Array.isArray(saved) ? saved[0] : null;
+      if (!preferred) return;
+      setForm((current) => current.address1 ? current : ({
+        ...current,
+        name: current.name || preferred.name || '',
+        phone: current.phone || preferred.phone || '',
+        address1: preferred.line1 || '',
+        street: preferred.line2 || '',
+        address2: preferred.landmark || '',
+        city: preferred.city || '',
+        state: preferred.state || '',
+        pincode: preferred.pincode || '',
+      }));
+    } catch { /* Ignore unavailable or malformed local address data. */ }
+  }, []);
   const onlineTotal = items.reduce((sum, item) => sum + Number(item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const codTotal = items.reduce((sum, item) => sum + Number(item.product.codPrice ?? item.product.onlinePrice ?? item.product.price) * item.quantity, 0);
   const total = paymentMethod === 'cod' ? codTotal : onlineTotal;
