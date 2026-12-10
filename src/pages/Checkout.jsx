@@ -179,6 +179,7 @@ export default function Checkout() {
                 const selected = savedAddresses.find((address) => address.id === event.target.value);
                 setSelectedAddressId(event.target.value);
                 if (selected) setForm((current) => ({ ...current, name: selected.name, phone: selected.phone, address1: selected.address_line1, street: selected.address_line2 || '', address2: selected.landmark || '', city: selected.city, state: selected.state, pincode: selected.pincode }));
+                else setForm((current) => ({ ...current, address1: '', street: '', address2: '', city: '', state: '', pincode: '' }));
               }} className="mt-1 h-11 w-full rounded-lg border border-[#ddd] bg-white px-3 text-sm">
                 <option value="">Enter a new address</option>
                 {savedAddresses.map((address) => <option key={address.id} value={address.id}>{address.address_type} · {address.address_line1}, {address.city}{address.is_default ? ' · Default' : ''}</option>)}
