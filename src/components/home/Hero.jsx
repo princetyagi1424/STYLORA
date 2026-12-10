@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Mic, Camera, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export default function Hero(){
  const [query,setQuery]=useState('');
@@ -14,8 +14,6 @@ export default function Hero(){
   <form onSubmit={submit} className="flex h-[48px] items-center gap-2 rounded-xl border border-[#d8d8d8] bg-white px-3 shadow-sm sm:h-[52px] sm:rounded-2xl sm:px-4">
    <Search size={19} className="shrink-0 text-[#777]"/>
    <input value={query} onChange={e=>setQuery(e.target.value)} className="min-w-0 flex-1 bg-transparent text-[12px] text-[#222] outline-none sm:text-sm" placeholder="Search by keyword or product name" aria-label="Search products"/>
-   <button type="button" aria-label="Voice search" className="grid h-9 w-8 place-items-center text-[#777]"><Mic size={19}/></button>
-   <button type="button" aria-label="Visual search" className="grid h-9 w-8 place-items-center text-[#777]"><Camera size={19}/></button>
    <button type="submit" className="sr-only">Search</button>
   </form>
  </section>;
