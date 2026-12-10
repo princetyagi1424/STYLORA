@@ -1,0 +1,24 @@
+{
+  "id": "/admin-app",
+  "name": "STYLORA Admin Portal",
+  "short_name": "STYLORA Admin",
+  "description": "Private STYLORA order and fulfilment management portal.",
+  "start_url": "/prince/admin?source=admin-app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f4",
+  "theme_color": "#315b4c",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/stylora-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
