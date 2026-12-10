@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, MapPin, Plus, Trash2, Check, Home, Briefcase } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 
 const KEY='stylora-address-book-v1';
 const blank={name:'',phone:'',line1:'',line2:'',landmark:'',city:'',state:'',pincode:'',type:'Home'};
 function read(){try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(value)?value:[]}catch{return []}}
 export default function Addresses(){
- const {user}=useAuth();
  const [items,setItems]=useState(read);
  const [form,setForm]=useState(blank);
  const [editing,setEditing]=useState('');
