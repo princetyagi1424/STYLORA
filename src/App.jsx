@@ -12,6 +12,8 @@ const StyleWizard = lazy(() => import('./components/assistant/StyleWizard'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Compare = lazy(() => import('./pages/Compare'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const Addresses = lazy(() => import('./pages/Addresses'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const MyOrders = lazy(() => import('./pages/MyOrders'));
 const AdminPortal = lazy(() => import('./pages/AdminPortal'));
@@ -49,7 +51,8 @@ function AppShell() {
     <Route path="/compare" element={<Compare/>}/>
     <Route path="/product/:id" element={<ProductDetails/>}/>
     <Route path="/deals" element={<Deals/>}/>
-    <Route path="/account" element={<AuthPage/>}/>
+    <Route path="/account" element={<AccountPage/>}/>
+    <Route path="/addresses" element={<Addresses/>}/>
     <Route path="/checkout" element={<Checkout/>}/>
     <Route path="/orders" element={<MyOrders/>}/>
     <Route path="/admin" element={<Navigate to="/prince/admin" replace/>}/>
