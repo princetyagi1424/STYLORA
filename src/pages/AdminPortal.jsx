@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ShieldCheck, LogOut, RefreshCw, Search, Package, Clock3, Truck, MapPin, CheckCircle2, CreditCard, ExternalLink, ClipboardList, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, LogOut, RefreshCw, Search, Package, Clock3, Truck, MapPin, CheckCircle2, CreditCard, ExternalLink, ClipboardList, AlertTriangle, Download } from 'lucide-react';
 import { adminApiUrl } from '../lib/supabase';
 import { formatPrice } from '../utils/format';
 
@@ -50,6 +50,35 @@ export default function AdminPortal() {
   const [tracking,setTracking] = useState('');
   const [adminNote,setAdminNote] = useState('');
   const [statusMessage,setStatusMessage] = useState('');
+  const [adminInstallPrompt,setAdminInstallPrompt] = useState(null);
+  const [adminInstalled,setAdminInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches && new URLSearchParams(window.location.search).get('source') === 'admin-app');
+  const [installHelp,setInstallHelp] = useState(false);
+
+  useEffect(() => {
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    const previousHref = manifestLink?.getAttribute('href');
+    if (manifestLink) manifestLink.setAttribute('href', '/admin-manifest.webmanifest');
+    const capture = (event) => { event.preventDefault(); setAdminInstallPrompt(event); };
+    const installed = () => { setAdminInstalled(true); setAdminInstallPrompt(null); };
+    window.addEventListener('beforeinstallprompt', capture);
+    window.addEventListener('appinstalled', installed);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', capture);
+      window.removeEventListener('appinstalled', installed);
+      if (manifestLink && previousHref) manifestLink.setAttribute('href', previousHref);
+    };
+  }, []);
+
+  async function installAdminPortal() {
+    if (adminInstallPrompt) {
+      adminInstallPrompt.prompt();
+      const choice = await adminInstallPrompt.userChoice;
+      if (choice?.outcome === 'accepted') setAdminInstalled(true);
+      setAdminInstallPrompt(null);
+      return;
+    }
+    setInstallHelp(true);
+  }
 
   const api = useCallback(async (payload, authToken = token) => {
     if (!adminApiUrl) throw new Error('Admin service is not configured.');
@@ -176,6 +205,8 @@ export default function AdminPortal() {
     } catch(e) { setError(e.message); } finally { setBusy(false); }
   }
 
+  const installInstructions = installHelp ? <div className="fixed inset-0 z-[100] grid place-items-center bg-black/45 p-4"><button className="absolute inset-0" aria-label="Close install instructions" onClick={()=>setInstallHelp(false)}/><section role="dialog" aria-modal="true" className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"><h2 className="text-lg font-bold">Install STYLORA Admin</h2><p className="mt-2 text-xs leading-5 text-[#666]">On Android Chrome, open the browser menu and choose “Install app” or “Add to Home screen”. On iPhone Safari, tap Share → Add to Home Screen. On desktop Chrome or Edge, use the install icon in the address bar or browser menu.</p><button onClick={()=>setInstallHelp(false)} className="btn-primary mt-4 w-full">Close</button></section></div> : null;
+
   if(!token) {
     return (
       <section className="flex min-h-screen items-center justify-center bg-[#f4f6f4] px-4 py-12">
@@ -190,10 +221,12 @@ export default function AdminPortal() {
             {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
             <button disabled={loginBusy} className="btn-primary w-full disabled:opacity-50">{loginBusy?'Checking…':'Sign in to admin'}</button>
           </form>
+          <button type="button" onClick={installAdminPortal} disabled={adminInstalled} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#315b4c] px-4 text-xs font-bold text-[#315b4c] disabled:opacity-60"><Download size={15}/>{adminInstalled ? 'Admin portal installed' : 'Download / Install Admin Portal'}</button>
           <div className="mt-5 rounded-lg bg-[#f7f8f7] p-3 text-[10px] leading-5 text-[#777]">Private admin access. Login attempts are rate-limited and the session expires automatically after 8 hours.</div>
           <Link to="/" className="mt-5 block text-center text-xs font-semibold text-[#315b4c]">← Return to customer website</Link>
         </div>
       </section>
+      {installInstructions}
     );
   }
 
@@ -202,7 +235,7 @@ export default function AdminPortal() {
       <header className="sticky top-0 z-30 border-b border-[#e4e7e4] bg-white">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-lg bg-[#315b4c] text-white"><ClipboardList size={19}/></div><div><strong className="block text-base">STYLORA Admin</strong><span className="text-[10px] text-[#777]">Orders & fulfilment</span></div></div>
-          <div className="flex items-center gap-2"><Link to="/" className="hidden text-xs font-semibold text-[#315b4c] sm:inline">Customer website</Link><button onClick={loadOrders} disabled={busy} className="btn-outline min-h-9 px-3 text-xs"><RefreshCw size={13}/> Refresh</button><button onClick={logout} className="btn-outline min-h-9 px-3 text-xs"><LogOut size={13}/> Logout</button></div>
+          <div className="flex items-center gap-2"><button type="button" onClick={installAdminPortal} disabled={adminInstalled} className="btn-outline min-h-9 px-3 text-xs disabled:opacity-60"><Download size={13}/>{adminInstalled?'Installed':'Install'}</button><Link to="/" className="hidden text-xs font-semibold text-[#315b4c] sm:inline">Customer website</Link><button onClick={loadOrders} disabled={busy} className="btn-outline min-h-9 px-3 text-xs"><RefreshCw size={13}/> Refresh</button><button onClick={logout} className="btn-outline min-h-9 px-3 text-xs"><LogOut size={13}/> Logout</button></div>
         </div>
       </header>
 
@@ -258,5 +291,6 @@ export default function AdminPortal() {
         <p className="mt-6 text-[10px] leading-5 text-[#777]">Admin portal refreshes orders every 20 seconds. Verify current supplier price, product variant and stock on the source store before buying. Order status is manually updated here and then appears in the customer’s My Orders page.</p>
       </main>
     </section>
+    {installInstructions}
   );
 }
