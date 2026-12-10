@@ -7,7 +7,7 @@ export default function AuthPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { user, signInWithGoogle } = useAuth();
-  const requestedNext = params.get('next') || '/orders';
+  const requestedNext = params.get('next') || '/account';
   const next = requestedNext.startsWith('/') && !requestedNext.startsWith('//') ? requestedNext : '/orders';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
