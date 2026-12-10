@@ -1,24 +1,23 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
-
 const categories=[
-  {name:'Women',detail:'Everyday looks',to:'/shop?audience=Women',match:p=>p.audience==='Women',tone:'#f2e4e6'},
-  {name:'Men',detail:'Daily essentials',to:'/shop?audience=Men',match:p=>p.audience==='Men',tone:'#e8e5df'},
-  {name:'Bags',detail:'Carry it well',to:'/shop?category=Bags',match:p=>p.category==='Bags',tone:'#eee5db'},
-  {name:'Footwear',detail:'Step out',to:'/shop?category=Footwear',match:p=>p.category==='Footwear',tone:'#e9e6df'},
-  {name:'Campus',detail:'Study & commute',to:'/shop?category=Backpacks',match:p=>p.category==='Backpacks',tone:'#e9e2dc'},
-  {name:'Accessories',detail:'Finishing touches',to:'/shop?category=Accessories',match:p=>p.category==='Accessories',tone:'#f0e2e7'}
+ {name:'Categories',to:'/shop',match:()=>false,icon:'▦'},
+ {name:'Women',to:'/shop?audience=Women',match:p=>p.audience==='Women',icon:'♧'},
+ {name:'Men',to:'/shop?audience=Men',match:p=>p.audience==='Men',icon:'◈'},
+ {name:'Kids & toys',to:'/shop?category=Kids',match:p=>p.category==='Kids',icon:'♧'},
+ {name:'Bags',to:'/shop?category=Bags',match:p=>p.category==='Bags',icon:'▱'},
+ {name:'Footwear',to:'/shop?category=Footwear',match:p=>p.category==='Footwear',icon:'⌁'},
+ {name:'Accessories',to:'/shop?category=Accessories',match:p=>p.category==='Accessories',icon:'✧'}
 ];
 export default function CategoryTiles(){
-  const {products=[]}=useCatalog();
-  return <section className="container-wide py-5 sm:py-12">
-    <div className="mb-3 flex items-end justify-between sm:mb-4"><div><p className="eyebrow">Find your corner</p><h2 className="mt-1 text-lg font-extrabold tracking-tight sm:text-2xl">Shop by category</h2></div><Link to="/shop" className="text-[10px] font-bold text-[#75494a] sm:text-xs">View all →</Link></div>
-    <div className="hide-scrollbar -mx-3 flex gap-4 overflow-x-auto px-3 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
-      {categories.map(({name,detail,to,match,tone})=>{const product=products.find(p=>match(p)&&p.image);return <Link key={name} to={to} className="group w-[76px] shrink-0 text-center sm:w-auto">
-        <div className="relative mx-auto aspect-square w-[70px] overflow-hidden rounded-full border border-white bg-[#eee7e0] shadow-[0_2px_12px_rgba(50,35,28,.07)] sm:w-full sm:rounded-[26px]" style={{backgroundColor:tone}}>{product?.image?<img src={product.image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>:<div className="grid h-full place-items-center text-2xl text-[#9c8175]">{name==='Women'?'✳':name==='Men'?'◈':name==='Bags'?'▱':name==='Footwear'?'⌁':name==='Campus'?'▤':'✧'}</div>}<span className="absolute right-0.5 top-0.5 hidden h-6 w-6 place-items-center rounded-full bg-white/95 text-[#43332e] shadow-sm sm:grid"><ArrowUpRight size={13}/></span></div>
-        <p className="mt-2 truncate text-[10px] font-bold text-[#292321] sm:text-sm">{name}</p><p className="hidden mt-0.5 text-[10px] text-[#8a7b72] sm:block">{detail}</p>
-      </Link>})}
-    </div>
-  </section>;
+ const {products=[]}=useCatalog();
+ return <section className="container-wide pt-4 sm:pt-6">
+  <div className="mb-3 flex items-center justify-between"><h2 className="text-[14px] font-bold text-[#222] sm:text-lg">Categories</h2><Link to="/shop" className="text-[10px] font-semibold text-[#2874c8] sm:text-xs">View all →</Link></div>
+  <div className="hide-scrollbar -mx-3 flex gap-4 overflow-x-auto px-3 pb-2 sm:mx-0 sm:grid sm:grid-cols-7 sm:gap-3 sm:overflow-visible sm:px-0">
+   {categories.map(({name,to,match,icon})=>{const p=products.find(item=>match(item)&&item.image);return <Link key={name} to={to} className="w-[68px] shrink-0 text-center sm:w-auto">
+    <div className="mx-auto grid h-[62px] w-[62px] place-items-center overflow-hidden rounded-full border border-[#ededed] bg-white text-[25px] text-[#666] sm:h-[76px] sm:w-[76px]">{p?.image?<img src={p.image} alt="" loading="lazy" className="h-full w-full object-cover"/>:icon}</div>
+    <p className="mt-2 truncate text-[9px] font-semibold text-[#333] sm:text-xs">{name}</p>
+   </Link>})}
+  </div>
+ </section>;
 }
