@@ -72,3 +72,36 @@ body{background:#f8faf7;color:var(--ink)}
  .stylora-hero h1{font-size:27px}
  .product-card>div:last-child{padding:8px 7px}
 }
+
+/* Final white-first commerce design tokens and overrides */
+:root{color:#222;background:#fff;--ink:#222;--muted:#777;--line:#ededed;--soft:#f7f7f7;--accent:#2874c8;--accent-dark:#1d5fa8;--accent-soft:#eaf3ff;--surface:#fff}
+html,body,#root{background:#fff;color:#222}
+body{background:#fff}
+::selection{background:#dcecff;color:#183c63}
+.container-wide{width:min(1320px,calc(100% - 48px))}
+.eyebrow{color:#888}
+.btn-primary{background:#2874c8;border-color:#2874c8;color:#fff}
+.btn-primary:hover{background:#1d5fa8;border-color:#1d5fa8}
+.btn-outline{border-color:#ddd;background:#fff;color:#333}
+.btn-outline:hover{border-color:#2874c8;background:#f7fbff}
+.pill{border-color:#e3e3e3;background:#fff;color:#444}
+.pill-active{border-color:#2874c8;background:#eaf3ff;color:#1d5fa8}
+.stylora-hero,.mobile-market-hero,.hero-art,.budget-banner{background:#fff!important;box-shadow:none!important;border-color:#eee!important}
+.home-editorial{background:#fff!important}
+.home-editorial section{background:transparent}
+.product-card{border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
+.product-card-media{border:0!important;border-radius:0!important;background:#f7f7f7!important}
+.product-card>div:last-child{padding:8px 2px 10px!important}
+.product-card button:last-child{background:#2874c8!important;color:#fff!important}
+.product-card button:first-child{border-color:#ddd!important;background:#fff!important;color:#444!important}
+.product-card .product-card-media>button{background:#fff!important}
+.product-card .product-card-media>span{background:#fff!important}
+.budget-banner{color:#222!important}
+@media(max-width:760px){
+ .container-wide{width:calc(100% - 24px)}
+ body{padding-bottom:80px}
+ .home-editorial{padding-bottom:0}
+ .product-card-media{border-radius:0!important;background:#f7f7f7!important}
+ .product-card .product-card-media img{padding:4px}
+ .product-card>div:last-child{padding:7px 2px 9px!important}
+}
