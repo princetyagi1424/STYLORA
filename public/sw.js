@@ -1,5 +1,5 @@
-const CACHE_NAME = 'stylora-shell-v4';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/stylora-icon.svg'];
+const CACHE_NAME = 'stylora-shell-v5';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/admin-manifest.webmanifest', '/stylora-icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/.vite/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/stylora-icon.svg') {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/.vite/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/admin-manifest.webmanifest' || url.pathname === '/stylora-icon.svg') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
