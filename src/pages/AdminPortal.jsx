@@ -209,6 +209,7 @@ export default function AdminPortal() {
 
   if(!token) {
     return (
+      <>
       <section className="flex min-h-screen items-center justify-center bg-[#f4f6f4] px-4 py-12">
         <div className="w-full max-w-md rounded-2xl border border-[#e5e8e5] bg-white p-6 shadow-sm sm:p-8">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf4f0] text-[#315b4c]"><ShieldCheck size={24}/></div>
@@ -227,6 +228,7 @@ export default function AdminPortal() {
         </div>
       </section>
       {installInstructions}
+      </>
     );
   }
 
