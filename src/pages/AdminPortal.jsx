@@ -233,6 +233,7 @@ export default function AdminPortal() {
   }
 
   return (
+    <>
     <section className="min-h-screen bg-[#f4f6f4]">
       <header className="sticky top-0 z-30 border-b border-[#e4e7e4] bg-white">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -294,5 +295,6 @@ export default function AdminPortal() {
       </main>
     </section>
     {installInstructions}
+    </>
   );
 }
