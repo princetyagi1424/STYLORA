@@ -209,6 +209,7 @@ export default function AdminPortal() {
 
   if(!token) {
     return (
+      <>
       <section className="flex min-h-screen items-center justify-center bg-[#f4f6f4] px-4 py-12">
         <div className="w-full max-w-md rounded-2xl border border-[#e5e8e5] bg-white p-6 shadow-sm sm:p-8">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf4f0] text-[#315b4c]"><ShieldCheck size={24}/></div>
@@ -227,10 +228,12 @@ export default function AdminPortal() {
         </div>
       </section>
       {installInstructions}
+      </>
     );
   }
 
   return (
+    <>
     <section className="min-h-screen bg-[#f4f6f4]">
       <header className="sticky top-0 z-30 border-b border-[#e4e7e4] bg-white">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -292,5 +295,6 @@ export default function AdminPortal() {
       </main>
     </section>
     {installInstructions}
+    </>
   );
 }
