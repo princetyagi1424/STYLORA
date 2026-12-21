@@ -3,13 +3,13 @@ import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
 import ProductCard from '../components/common/ProductCard';
-
-const categories=['All','Tops','Bottoms','Bags','Footwear','Backpacks','Stationery','Desk Accessories','Accessories','Electronics','Home & Kitchen'];
+import { getCatalogCategories } from '../utils/catalogCategories';
 const budgets=[199,299,499,999,2000];
 
 export default function Shop(){
   const [params,setParams]=useSearchParams();
   const {products,loading,error}=useCatalog();
+  const categories=useMemo(()=>getCatalogCategories(products),[products]);
   const [category,setCategory]=useState(params.get('category')||'All');
   const [audience,setAudience]=useState(params.get('audience')||'All');
   const [maxPrice,setMaxPrice]=useState(Number(params.get('max'))||10000);
